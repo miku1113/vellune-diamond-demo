@@ -13,7 +13,9 @@ function loadBag(){
   if(!x||typeof x.id!=='string'||!Number.isInteger(x.qty)||x.qty<1||x.qty>999)return [];
   const p=[...stones,...jewels].find(v=>v.id===x.id);
   if(p)return [{id:p.id,name:p.name,price:p.price,spec:label(p),qty:x.qty}];
-  const composition=storedComposition(x.id);if(composition)return [{...composition,qty:x.qty}];
+  let composition;
+  try{composition=storedComposition(x.id);}catch{return [];}
+  if(composition)return [{...composition,qty:x.qty}];
   const [sid,did,extra]=x.id.split('-'),s=settings.find(v=>v.id===sid),d=stones.find(v=>v.id===did);
   if(!extra&&s&&d&&s.shapes.includes(d.shape))return [{id:s.id+'-'+d.id,name:s.name+' / '+d.name,price:s.price+d.price,spec:s.metal+' · '+d.origin+' · '+s.id+' + '+d.id,qty:x.qty}];
   return [];
@@ -201,7 +203,7 @@ function renderSafely(isNav=false){
   const app=$('#app');
   app.innerHTML=recoveryContent;
   const detail=$('#store-recovery-detail');
-  if(detail)detail.textContent='This page didn’t load. Reopen the storefront or return to the builder to try again.';
+  if(detail)detail.textContent='The interactive page didn’t load. You can still browse the basic catalogue.';
  }
 }
 function detail(p){$('#detailBody').innerHTML='<button class="btn alt close" data-action="close">Close</button><p class="eyebrow">Sample catalogue / '+p.id+'</p><h2 id="detailTitle">'+p.name+'</h2><div class="detail-art">'+art(p)+'</div><p>'+label(p)+(p.cut?' · '+p.cut+' cut':'')+'</p><p class="price">'+cash(p.price)+'</p><div class="actions"><button class="btn" data-add="'+p.id+'">Add to demo bag</button>'+fav(p.id)+'</div><p class="muted">Illustrative specification and pricing. No grading report is issued for this sample.</p>';if(!$('#details').open)$('#details').showModal();}

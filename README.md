@@ -30,3 +30,6 @@ All 288 listings have 24 valid sample stone choices, or 6,912 listing/stone comb
 
 ### Full-piece render pilot
 Open `#atelier/J16` to begin on the yellow-gold Heartline review step. Pear, Round and Heart each use their own full generated render and mount. These represent the cut and metal, not exact grades or individual diamonds. Other settings and metals still use the original illustrative preview. No supplier photos or API were used.
+
+
+The live HTML contains a generated, self-contained browser script. After changing JavaScript modules, run `node scripts/build-storefront.cjs` and commit the regenerated `index.html` and `catalogue.html` alongside the source changes. The basic catalogue is available without JavaScript.
