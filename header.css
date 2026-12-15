@@ -24,3 +24,45 @@ body > header{position:relative;z-index:12}
  .drop-group+.drop-group{border-top:1px solid var(--edge);padding-top:12px}
  .drop-links a{min-height:40px}
 }
+/* Vellune line icons: related shapes share weight, colour and spacing. */
+.drop-links a{display:flex;align-items:flex-start;gap:10px;border-radius:3px;min-width:0}
+.drop-link-copy{min-width:0}
+.nav-icon{display:block;width:20px;height:20px;flex:none}
+.nav-icon-badge{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--edge);border-radius:50%;color:var(--accent);background:var(--surface)}
+.drop-links .nav-icon-badge{margin:-3px 0}
+.drop-shapes a{align-items:center;min-height:38px}
+.drop-shapes .nav-icon{color:var(--accent)}
+.drop-title{padding-bottom:8px;border-bottom:1px solid var(--edge)}
+.mobile-menu-button,.drawer-close{display:none}
+@media(max-width:780px){
+ body > header.mobile-ready{display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);min-height:64px;padding:8px 12px;gap:4px}
+ .mobile-ready .mobile-menu-button,.drawer-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--ink)}
+ .mobile-menu-button svg,.drawer-close svg{width:22px;height:22px}
+ .mobile-ready .wordmark{text-align:center;justify-self:center}
+ .mobile-ready .tools{justify-self:end;gap:6px}
+ .mobile-ready .tools a{font-size:11px}
+ .mobile-ready .tools small{width:16px;height:16px;margin-left:0;font-size:9px}
+ .mobile-ready > .store-nav{display:none}
+ .mobile-drawer[open]{position:fixed;inset:0 auto 0 0;margin:0;padding:0;width:min(88vw,420px);max-width:none;height:100vh;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;border:0;border-inline-end:1px solid var(--edge);border-radius:0;background:var(--nav);color:var(--ink);box-shadow:12px 0 45px #24122125}
+ .mobile-drawer::backdrop{background:#21151c75}
+ html:has(.mobile-drawer[open]){overflow:hidden}
+ .drawer-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 14px 17px 20px;border-bottom:1px solid var(--edge)}
+ .drawer-top span{color:var(--accent);font-size:9px;font-weight:700;letter-spacing:.14em}
+ .drawer-top h2{margin:4px 0 0;font:26px/1.1 var(--serif)}
+ .mobile-drawer .store-nav{display:block;border:0;padding:3px 14px 24px}
+ .mobile-drawer .nav-entry{display:block;border-bottom:1px solid var(--edge)}
+ .mobile-drawer .nav-trigger{width:100%;justify-content:flex-start;min-height:56px;text-align:start;padding:4px 6px;gap:10px;border-bottom:0;font-size:15px}
+ .mobile-drawer .nav-chevron{margin-inline-start:auto;margin-inline-end:8px}
+ .mobile-drawer .nav-drop{position:static;max-height:none;border:0;overflow:visible;box-shadow:none}
+ .mobile-drawer .nav-drop-inner{width:auto;padding:0 6px 17px 12px;gap:12px}
+ .mobile-drawer .drop-title{padding:0;border:0;margin-bottom:6px}
+ .mobile-drawer .drop-links a{align-items:center;padding:7px 4px}
+}
+@media(max-width:360px){
+ .mobile-ready .tools{gap:4px}
+ .concept-bar~header.mobile-ready .wordmark{font-size:18px;letter-spacing:.18em}
+}
+@media(max-width:780px) and (prefers-reduced-motion:no-preference){
+ .mobile-drawer[open]{animation:drawer-in .23s ease-out both}
+ @keyframes drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+}
