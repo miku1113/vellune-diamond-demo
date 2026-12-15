@@ -15,3 +15,7 @@ Production requirements include supplier inventory and server-side compatibility
 ## Design directions
 
 Review the same working storefront using `?design=atelier`, `?design=precision`, or `?design=gallery`. The selector retains the current shopping screen and browser-local bag. Vellune is a placeholder name, not a client brand from the proposal.
+
+## Catalogue data
+
+For the client preview, the 24 photographed design references have three metal choices and four total carat weights each, yielding 288 jewellery listings. The separate loose-diamond index contains 48 sample stones across 12 shapes. These are all sample SKUs, specifications and prices, not supplier inventory. The cutouts are illustrative, and variant pages identify when the base design photo is shared. The demo still does not connect to a supplier or accept real orders.

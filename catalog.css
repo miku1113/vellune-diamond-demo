@@ -1,0 +1,34 @@
+.shop-page .pagehead{padding-bottom:18px}.category-strip{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 16px}
+.category-strip button{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-height:43px;background:var(--paper);border:1px solid var(--line);padding:6px 11px;color:var(--ink);font-size:12px;font-weight:bold}
+.category-strip button[aria-pressed=true]{border-color:var(--wine);box-shadow:inset 0 -2px var(--wine);color:var(--wine)}
+.category-strip img{width:27px!important;height:27px!important;object-fit:contain!important}
+.shop-filters{padding:14px;background:transparent}.results-head{margin:9px 0}.catalogue-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.product-card{overflow:hidden;display:flex;flex-direction:column;align-items:stretch}.media-frame{background:#f1e8dc;position:relative;isolation:isolate}
+body[data-concept=precision] .media-frame{background:#e0e9ee}body[data-concept=gallery] .media-frame{background:#eee2cc}
+.product-photo{display:grid;place-items:center;min-height:150px;width:100%;aspect-ratio:1.13;overflow:hidden;outline-offset:-4px}
+.product-photo .cutout{display:block;width:100%;height:100%;max-height:270px;object-fit:contain;transition:transform .22s ease;padding:7px}
+.product-photo:hover .cutout,.product-photo:focus-visible .cutout{transform:scale(1.05)}
+.media-frame>.fav{position:absolute;z-index:2;top:7px;right:8px;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:100%;background:var(--paper);line-height:1}
+.product-card .body{flex:1;display:flex;flex-direction:column;min-width:0}
+.product-card .product-caption{margin:0 0 5px;text-transform:uppercase;letter-spacing:.12em;font-size:9px;font-weight:bold}
+.product-card h3{min-height:2.2em}.product-card h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.product-card .product-meta{font-size:12px;min-height:2.5em}
+.product-bottom{margin-top:auto;min-height:38px;display:flex;gap:4px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.product-bottom button,.product-bottom a{font-size:11px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.stone-meta{display:grid;grid-template-columns:.8fr .8fr 1fr;gap:2px;margin:5px 0 12px;border-block:1px solid var(--line);padding:6px 0}
+.stone-meta div{min-width:0}.stone-meta dt,.stone-meta dd{font-size:11px;text-align:left}.stone-meta dt{font-weight:bold;color:var(--muted)}
+.result-more{display:flex;justify-content:center;margin-top:23px}
+.product-page .crumb{margin:24px 0 16px;color:var(--muted);font-size:13px}.product-page .crumb a{text-decoration:underline;text-underline-offset:3px}
+.product-split{gap:clamp(18px,4vw,52px)}.product-main-image{margin:0;min-width:0}.product-main-image .cutout{display:block;width:100%;max-height:min(500px,60vh);object-fit:contain;padding:min(5vw,37px)}
+.product-main-image figcaption{padding:10px 13px;font-size:12px;background:var(--paper);color:var(--muted)}
+.product-summary h1{font-size:clamp(38px,5.7vw,72px)}.product-price{font-weight:bold;font-size:21px;margin:13px 0}
+.variants{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:21px}
+.spec-table{border-top:1px solid var(--line);gap:0;margin:18px 0}
+.spec-table dt,.spec-table dd{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fineprint{font-size:12px}.related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.compare-media img{width:100%;height:165px;object-fit:contain}
+@media(max-width:900px){.catalogue-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.catalogue-grid,.related-grid,.compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-card h3{font-size:21px}.product-card .body{padding:11px}.product-photo{min-height:117px}.category-strip button{min-height:40px;padding:4px 7px}.media-frame>.fav{right:5px;top:5px;width:31px;height:31px;font-size:21px}.shop-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-filters label:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.product-photo .cutout{transition:none}}
+.design-home .shape-row a>.cutout{display:block;width:min(100%,83px);height:69px;object-fit:contain;margin:0 auto 3px}
+.choice .cutout{width:68px;height:50px;display:block;object-fit:contain;background:#eee7dd}
