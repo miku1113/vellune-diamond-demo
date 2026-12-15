@@ -181,7 +181,7 @@ function render(isNav=false){
  if(!resumeHere&&(isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
  if(!resumeHere&&(isNav||page!==next)&&next==='atelier'&&variantIndex.has(arg)){
   openComposer('jewellery',variantIndex.get(arg));
-  const cuts=composerDesign().cuts;
+  const cuts=[...composerDesign().cuts,...composerDesign().customCuts];
   const wantedCut=cuts.includes(cut)?cut:(arg==='J16'||arg.startsWith('J24')?'Pear':cuts[0]);
   const previewCut=composerStones().find(d=>d.shape===wantedCut);
   if(previewCut){composer.stone=previewCut.id;composeSetStage('review');}

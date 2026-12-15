@@ -9,8 +9,36 @@ const pairingRules=[
  ['J19',38000,1.25,'Round|Oval|Cushion'], ['J20',43000,1.6,'Round|Princess|Asscher'], ['J21',23000,1.25,'Round|Pear|Heart'],
  ['J22',42000,1.85,'Baguette|Emerald|Radiant'], ['J23',22500,1.75,'Oval|Round|Pear|Marquise'], ['J24',33500,1.85,'Pear|Trillion|Heart']
 ];
+// Additional concept mounts. Originals stay in pairingRules and keep their fitted render.
+const alternateMounts={
+ J01:'Emerald Princess Heart Radiant Asscher Marquise Baguette',
+ J02:'Emerald Pear Princess Heart Cushion Radiant Asscher',
+ J03:'Emerald Princess Heart Cushion Radiant Marquise Baguette Trillion',
+ J04:'Emerald Pear Princess Heart Asscher Marquise',
+ J05:'Round Oval Pear Princess Cushion Marquise',
+ J06:'Emerald Heart Radiant Trillion',
+ J07:'Emerald Princess Heart Cushion Radiant Asscher Baguette',
+ J08:'Oval Emerald Pear Radiant Asscher Baguette',
+ J09:'Oval Emerald Cushion Radiant Baguette',
+ J10:'Oval Emerald Cushion Radiant Asscher Baguette',
+ J11:'Round Emerald Princess Heart Cushion Radiant Marquise Baguette',
+ J12:'Round Oval Emerald Pear Heart Radiant',
+ J13:'Emerald Pear Princess Cushion Radiant Asscher Baguette',
+ J14:'Emerald Pear Princess Heart Radiant Asscher Marquise Baguette',
+ J15:'Oval Emerald Pear Heart Radiant Baguette',
+ J16:'Oval Emerald Princess Cushion Radiant Asscher Marquise Trillion',
+ J17:'Oval Princess Cushion Asscher Marquise',
+ J18:'Oval Pear Princess Cushion Radiant Asscher Marquise Baguette',
+ J19:'Emerald Pear Princess Radiant Asscher Baguette',
+ J20:'Oval Emerald Cushion Radiant Baguette',
+ J21:'Oval Emerald Princess Cushion Radiant Asscher Marquise Baguette',
+ J22:'Round Oval Princess Cushion Asscher',
+ J23:'Emerald Princess Heart Cushion Radiant Asscher Baguette Trillion',
+ J24:'Round Oval Emerald Princess Cushion Marquise'
+};
 const builderDesigns=pairingRules.map(([id,settingPrice,maxCt,cuts])=>({
  ...jewels.find(p=>p.id===id),settingPrice,maxCt,cuts:cuts.split('|'),
+ customCuts:(alternateMounts[id]||'').split(' ').filter(Boolean),
  metals:[...new Set(jewels.filter(p=>p.base===id).map(p=>p.metal))]
 }));
 const typeGroups={Ring:'Rings',Earrings:'Earrings',Necklace:'Necklaces',Bracelet:'Bracelets'};
@@ -28,7 +56,7 @@ function restoreComposer(){
   const listing=typeof source.variant==='string'?variantIndex.get(source.variant):null;
   const setting=listing?composerDesign(listing.base):null;
   const candidate=typeof source.stone==='string'?configuredDiamond(source.stone):null;
-  const stone=candidate&&(!candidate.listing||candidate.listing===listing?.id)&&(!setting||fitsDesign(setting,candidate))?candidate:null;
+  const stone=candidate&&(!candidate.listing||candidate.listing===listing?.id)&&(!setting||supportsDesign(setting,candidate))?candidate:null;
   const hydrated={...blankComposer(),flow:source.flow,design:setting?.id||null,variant:listing?.id||null,metal:listing?.metal||null,stone:stone?.id||null,
    category:Object.hasOwn(typeGroups,source.category)?source.category:'',
    shape:shapes.includes(source.shape)?source.shape:'',
@@ -47,14 +75,15 @@ function composerDesign(id=composer.design){return builderDesigns.find(p=>p.id==
 function composerStone(id=composer.stone){return configuredDiamond(id);}
 function composerVariant(){return variantIndex.get(composer.variant)||variantIndex.get(composer.design);}
 function fitsDesign(p,d){return !!p&&!!d&&p.cuts.includes(d.shape)&&d.carat<=p.maxCt;}
+function supportsDesign(p,d){return fitsDesign(p,d)||!!p&&!!d&&p.customCuts.includes(d.shape)&&d.carat<=p.maxCt;}
 function settingQuote(p,m){return p.settingPrice+[0,4500,6500][p.metals.indexOf(m)]||0;}
 function centreCount(p){return p?.type==='Earrings'?2:1;}
 function composerPrice(p,d,m){return (p?settingQuote(p,m):0)+(d?d.price*centreCount(p):0);}
 function composedLine(p,d,m,v){
- if(!fitsDesign(p,d)||!p.metals.includes(m)||v&&v.base!==p.id||d.listing&&d.listing!==v?.id)return null;
+ if(!supportsDesign(p,d)||!p.metals.includes(m)||v&&v.base!==p.id||d.listing&&d.listing!==v?.id)return null;
  const n=centreCount(p);
  return {id:v?'CX:'+v.id+':'+d.id:'C-'+p.id+'-'+d.id+'-'+p.metals.indexOf(m),name:p.name+' / '+d.name,price:composerPrice(p,d,m),
- spec:m+' · '+d.origin+' · '+(n===2?'2 × '+d.carat.toFixed(2)+' ct simulated pair · ':'')+(v?.id||p.id)+' + '+d.id};
+ spec:(fitsDesign(p,d)?'':'Custom-fit concept · ')+m+' · '+d.origin+' · '+(n===2?'2 × '+d.carat.toFixed(2)+' ct simulated pair · ':'')+(v?.id||p.id)+' + '+d.id};
 }
 function compositionParts(id){
  const exact=/^CX:(J\d{2}(?:-[1-3][1-4])?):((?:D\d{2})|(?:O-J\d{2}(?:-[1-3][1-4])?-\d{2}))$/.exec(id);
@@ -76,19 +105,36 @@ function openComposer(flow,p=null){
  if(flow==='diamond'){composer.stage=p?'setting':'diamond';composer.stone=p?.id||null;}
  else {composer.stage=p?'diamond':'setting';composer.design=p?.base||p?.id||null;composer.category=p?.type||'';if(p)swapListing(p);}
 }
-function composerSettings(){const d=composerStone();return builderDesigns.filter(p=>!d||fitsDesign(p,d));}
-function composerStones(){const v=composerVariant();return v?optionsForListing(v):stones;}
+function composerSettings(){
+ const d=composerStone();
+ return d?builderDesigns.filter(p=>supportsDesign(p,d)).sort((a,b)=>Number(fitsDesign(b,d))-Number(fitsDesign(a,d))):builderDesigns;
+}
+function composerStones(){
+ const v=composerVariant(),p=composerDesign();
+ return v&&p?[...optionsForListing(v),...stones.filter(d=>supportsDesign(p,d)&&!fitsDesign(p,d))]:stones;
+}
+function pairPhotoNote(p,d,m){
+ if(p&&d&&supportsDesign(p,d)&&!fitsDesign(p,d))return 'Custom-fit concept. The references are shown separately; a fitted render and mounting approval are still needed.';
+ return previewPhotographyNote(p,d,m);
+}
+
 function pairVisual(p,d,m,v){
+ if(p&&d&&supportsDesign(p,d)&&!fitsDesign(p,d)){
+  return '<div class="custom-fit-visual" aria-label="Unassembled setting and diamond references"><div>'+photo(p,'eager')+'<span>Setting reference</span></div><div>'+photo(d,'eager')+'<span>Selected '+d.shape+' diamond</span></div></div>';
+ }
  if(p)return setPhoto(p,d,m,v);
  return d?'<div class="single-stone">'+photo(d,'eager')+'</div>':'<div class="single-stone visual-placeholder"><span>THE ATELIER</span><span>Choose a design or a diamond to begin.</span></div>';
 }
 function composePreview(){
- const p=composerDesign(),d=composerStone(),both=p&&d&&fitsDesign(p,d),pair=p&&centreCount(p)===2;
- return '<aside class="composer-preview" aria-label="Your piece"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><div class="composer-preview-copy"><p class="eyebrow">'+(both?'Your configured piece':'LIVE PREVIEW')+'</p><h2>'+[p?.name,d?.name].filter(Boolean).join(' / ') .replace(/^$/,'Your piece')+'</h2><p class="muted">'+(p?(composer.metal||p.metal)+' · '+typeGroups[p.type]:d?d.origin+' · '+d.colour+' colour · '+d.clarity+' clarity':'Choose either starting point.')+'</p><dl class="spec-table"><dt>Setting</dt><dd>'+(p?cash(settingQuote(p,composer.metal)):'Not selected')+'</dd><dt>'+(pair?'Diamonds (2 ×)':'Diamond')+'</dt><dd>'+(d?cash(d.price*centreCount(p)):'Not selected')+'</dd><dt><strong>Sample total</strong></dt><dd><strong>'+cash(composerPrice(p,d,composer.metal))+'</strong></dd></dl><p class="muted fineprint">'+previewPhotographyNote(p,d,composer.metal)+(pair?' Both stones are included in the sample total.':'')+'</p></div></aside>';
+ const p=composerDesign(),d=composerStone(),both=p&&d&&supportsDesign(p,d),pair=p&&centreCount(p)===2;
+ return '<aside class="composer-preview" aria-label="Your piece"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><div class="composer-preview-copy"><p class="eyebrow">'+(both?(fitsDesign(p,d)?'Your configured piece':'Your custom-fit concept'):'LIVE PREVIEW')+'</p><h2>'+[p?.name,d?.name].filter(Boolean).join(' / ') .replace(/^$/,'Your piece')+'</h2><p class="muted">'+(p?(composer.metal||p.metal)+' · '+typeGroups[p.type]:d?d.origin+' · '+d.colour+' colour · '+d.clarity+' clarity':'Choose either starting point.')+'</p><dl class="spec-table"><dt>Setting</dt><dd>'+(p?cash(settingQuote(p,composer.metal)):'Not selected')+'</dd><dt>'+(pair?'Diamonds (2 ×)':'Diamond')+'</dt><dd>'+(d?cash(d.price*centreCount(p)):'Not selected')+'</dd><dt><strong>Sample total</strong></dt><dd><strong>'+cash(composerPrice(p,d,composer.metal))+'</strong></dd></dl><p class="muted fineprint">'+pairPhotoNote(p,d,composer.metal)+(pair?' Both stones are included in the sample total.':'')+'</p></div></aside>';
 }
 function composeTile(item,kind){
  const isStone=kind==='stone',sel=(isStone?composer.stone:composer.design)===item.id;
- return '<button data-c-'+kind+'="'+item.id+'" aria-pressed="'+sel+'" type="button" class="composer-tile">'+(!isStone&&composerStone()?setPhoto(item,composerStone(),sel?composer.metal:item.metal):photo(item))+'<span><b>'+item.name+'</b><small>'+(isStone?item.origin+' · '+item.colour+' · '+item.clarity:item.cuts.join(', '))+'</small><strong>'+cash(isStone?item.price*centreCount(composerDesign()):settingQuote(item,item.metal))+(isStone&&centreCount(composerDesign())===2?' / pair':'')+'</strong></span></button>';
+ const d=isStone?item:composerStone(),p=isStone?composerDesign():item,custom=p&&d&&!fitsDesign(p,d);
+ const tag=p&&d?'<small class="c-fit-badge'+(custom?' c-fit-custom':'')+'">'+(custom?'Custom fit · preview pending':'Fitted preview available')+'</small>':'';
+ const pic=!isStone&&d&&!custom?setPhoto(item,d,sel?composer.metal:item.metal):photo(item);
+ return '<button data-c-'+kind+'="'+item.id+'" aria-pressed="'+sel+'" type="button" class="composer-tile">'+pic+'<span><b>'+item.name+'</b>'+tag+'<small>'+(isStone?item.origin+' · '+item.colour+' · '+item.clarity:[...new Set([...item.cuts,...item.customCuts])].join(', '))+'</small><strong>'+cash(isStone?item.price*centreCount(composerDesign()):settingQuote(item,item.metal))+(isStone&&centreCount(composerDesign())===2?' / pair':'')+'</strong></span></button>';
 }
 function composeCategories(options){return '<div class="c-pills" aria-label="Choose jewellery category">'+['',...Object.keys(typeGroups)].map(group=>{
  const count=group?options.filter(p=>p.type===group).length:options.length;
@@ -96,20 +142,21 @@ function composeCategories(options){return '<div class="c-pills" aria-label="Cho
 function composeSettingsStage(){
  const all=composerSettings(),options=composer.category?all.filter(p=>p.type===composer.category):all;
  const group=composerDesign(),diamond=composerStone();
- return '<h3 id="composer-stage">Choose a jewellery setting</h3><p class="muted">'+(diamond?'Only designs that fit '+diamond.name+' are available.':'Browse rings, earrings, necklaces and bracelets. Prices here are for the setting only.')+'</p>'+composeCategories(all)+'<p class="count">'+options.length+' compatible '+(options.length===1?'setting':'settings')+'</p><div class="composer-grid">'+(options.slice(0,composer.limit).map(x=>composeTile(x,'design')).join('')||'<p class="empty">No compatible settings in this category.</p>')+'</div>'+composeMore(options.length)+(group?'<div class="c-listing"><label>Metal for '+group.name+'<select id="composer-metal">'+group.metals.map(m=>'<option '+(m===composer.metal?'selected':'')+'>'+m+'</option>').join('')+'</select></label><label>Starting catalogue weight<select id="composer-listing">'+jewels.filter(v=>v.base===group.id&&v.metal===composer.metal).map(v=>'<option value="'+v.id+'" '+(v.id===composer.variant?'selected':'')+'>'+v.weight.toFixed(2)+' ct tw</option>').join('')+'</select></label></div><p class="muted fineprint">Each listing offers 24 choices. Your selected diamond sets the finished carat weight.</p>':'');
+ const ready=diamond?options.filter(p=>fitsDesign(p,diamond)).length:0;
+ return '<h3 id="composer-stage">Choose a jewellery setting</h3><p class="muted">'+(diamond?'Showing settings for '+diamond.name+'. Custom-fit concepts need a new mount and preview.':'Browse rings, earrings, necklaces and bracelets. Prices here are for the setting only.')+'</p>'+composeCategories(all)+'<p class="count">'+options.length+' '+(options.length===1?'matching setting':'matching settings')+(diamond?' · '+ready+' with fitted previews':'')+'</p><div class="composer-grid">'+((diamond?options:options.slice(0,composer.limit)).map(x=>composeTile(x,'design')).join('')||'<p class="empty">No compatible settings in this category.</p>')+'</div>'+(diamond?'':composeMore(options.length))+(group?'<div class="c-listing"><label>Metal for '+group.name+'<select id="composer-metal">'+group.metals.map(m=>'<option '+(m===composer.metal?'selected':'')+'>'+m+'</option>').join('')+'</select></label><label>Starting catalogue weight<select id="composer-listing">'+jewels.filter(v=>v.base===group.id&&v.metal===composer.metal).map(v=>'<option value="'+v.id+'" '+(v.id===composer.variant?'selected':'')+'>'+v.weight.toFixed(2)+' ct tw</option>').join('')+'</select></label></div><p class="muted fineprint">The selected diamond determines the demo configuration.</p>':'');
 }
 function composeMore(n){return n>composer.limit?'<div class="actions"><button class="btn alt" data-c-action="more">Show more ('+(n-composer.limit)+' remaining)</button></div>':'';}
 function composeStonesStage(){
  const group=composerDesign(),all=composerStones(),opts=all.filter(d=>(!composer.shape||d.shape===composer.shape)&&(!composer.origin||d.origin===composer.origin)),cuts=shapes.filter(shape=>all.some(d=>d.shape===shape));
- return '<h3 id="composer-stage">Choose a diamond</h3><p class="muted">'+(group?'Choose a cutout that fits '+group.name+' (up to '+group.maxCt.toFixed(2)+' ct per stone).':'Choose any loose diamond to see the jewellery settings it can fit.')+'</p><div class="c-pills" aria-label="Choose diamond shape">'+['',...cuts].map(shape=>'<button type="button" aria-pressed="'+(composer.shape===shape)+'" data-c-shape="'+shape+'">'+(shape||'All shapes')+'</button>').join('')+'</div><label class="c-metal">Diamond origin<select id="composer-origin">'+['','Natural','Lab-grown'].map(v=>'<option value="'+v+'" '+(v===composer.origin?'selected':'')+'>'+(v||'Any origin')+'</option>').join('')+'</select></label><p class="count">'+opts.length+' '+(opts.length===1?'stone':'stones')+'</p><div class="composer-grid">'+(opts.slice(0,composer.limit).map(d=>composeTile(d,'stone')).join('')||'<p class="empty">No stones match these filters.</p>')+'</div>'+composeMore(opts.length);
+ return '<h3 id="composer-stage">Choose a diamond</h3><p class="muted">'+(group?'Choose a diamond for '+group.name+' (up to '+group.maxCt.toFixed(2)+' ct per stone).':'Choose any loose diamond to see the jewellery settings it can fit.')+'</p><div class="c-pills" aria-label="Choose diamond shape">'+['',...cuts].map(shape=>'<button type="button" aria-pressed="'+(composer.shape===shape)+'" data-c-shape="'+shape+'">'+(shape||'All shapes')+'</button>').join('')+'</div><label class="c-metal">Diamond origin<select id="composer-origin">'+['','Natural','Lab-grown'].map(v=>'<option value="'+v+'" '+(v===composer.origin?'selected':'')+'>'+(v||'Any origin')+'</option>').join('')+'</select></label><p class="count">'+opts.length+' '+(opts.length===1?'stone':'stones')+'</p><div class="composer-grid">'+(opts.slice(0,composer.limit).map(d=>composeTile(d,'stone')).join('')||'<p class="empty">No stones match these filters.</p>')+'</div>'+composeMore(opts.length);
 }
 function composeReviewStage(){
  const p=composerDesign(),d=composerStone(),v=composerVariant(),line=composedLine(p,d,composer.metal,v);
  if(!line)return '<p class="empty">Finish choosing compatible pieces before review.</p>';
- const options=composerStones(), cuts=p.cuts.filter(c=>options.some(x=>x.shape===c));
- const row=(key,item,detail,price)=>'<li data-review-part="'+key+'">'+(key==='setting'?setPhoto(p,d,composer.metal):photo(item))+'<div><strong>'+item.name+'</strong><small>'+detail+'</small><div class="atelier-review-links"><button type="button" data-c-stage="'+key+'">View</button><button type="button" data-c-remove="'+key+'" aria-label="Remove '+key+'">Remove</button></div></div><b>'+cash(price)+'</b></li>';
- const preview='<figure class="atelier-review-photo" aria-label="Configured jewellery"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><figcaption>'+previewPhotographyNote(p,d,composer.metal)+'</figcaption></figure>';
- const summary='<section class="atelier-review-summary" aria-labelledby="composer-stage"><h1 id="composer-stage">'+(p.type==='Ring'?'Your completed ring':'Your completed piece')+'</h1><p class="muted atelier-review-progress">Step 3 of 3 · '+typeGroups[p.type]+'</p><ul class="atelier-review-items">'+row('setting',p,composer.metal,settingQuote(p,composer.metal))+row('diamond',d,d.origin+' · '+d.colour+' / '+d.clarity+(centreCount(p)===2?' · Matched pair':''),d.price*centreCount(p))+'</ul><div class="c-swap"><strong>Try another cut</strong><div class="c-pills" aria-label="Try another diamond cut">'+cuts.map(c=>'<button type="button" aria-pressed="'+(d.shape===c)+'" data-c-review-shape="'+c+'">'+c+'</button>').join('')+'</div><label>Diamond option<select id="composer-review-option">'+options.map(o=>'<option value="'+o.id+'" '+(o.id===d.id?'selected':'')+'>'+o.name+' · '+o.origin+' · '+o.colour+'/'+o.clarity+' · '+cash(o.price*centreCount(p))+'</option>').join('')+'</select></label><small>24 sample diamond options for this listing</small></div><p class="atelier-review-total"><span>Sample total</span><strong>'+cash(line.price)+'</strong></p><button type="button" class="btn atelier-review-add" data-c-action="add">Add configured piece to bag</button><p class="muted fineprint">Demo only. No payment is taken.</p><button type="button" class="linkbtn" data-c-action="reset">Start over</button></section>';
+ const options=composerStones(),cuts=shapes.filter(c=>options.some(x=>x.shape===c)),custom=!fitsDesign(p,d);
+ const row=(key,item,detail,price)=>'<li data-review-part="'+key+'">'+(key==='setting'&&!custom?setPhoto(p,d,composer.metal):photo(item))+'<div><strong>'+item.name+'</strong><small>'+detail+'</small><div class="atelier-review-links"><button type="button" data-c-stage="'+key+'">View</button><button type="button" data-c-remove="'+key+'" aria-label="Remove '+key+'">Remove</button></div></div><b>'+cash(price)+'</b></li>';
+ const preview='<figure class="atelier-review-photo" aria-label="Configured jewellery"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><figcaption>'+pairPhotoNote(p,d,composer.metal)+'</figcaption></figure>';
+ const summary='<section class="atelier-review-summary" aria-labelledby="composer-stage"><h1 id="composer-stage">'+(custom?'Review your custom fit':p.type==='Ring'?'Your completed ring':'Your completed piece')+'</h1><p class="muted atelier-review-progress">Step 3 of 3 · '+typeGroups[p.type]+'</p><ul class="atelier-review-items">'+row('setting',p,composer.metal,settingQuote(p,composer.metal))+row('diamond',d,d.origin+' · '+d.colour+' / '+d.clarity+(centreCount(p)===2?' · Matched pair':''),d.price*centreCount(p))+'</ul><div class="c-swap"><strong>Try another cut</strong><div class="c-pills" aria-label="Try another diamond cut">'+cuts.map(c=>'<button type="button" aria-pressed="'+(d.shape===c)+'" data-c-review-shape="'+c+'">'+c+'</button>').join('')+'</div><label>Diamond option<select id="composer-review-option">'+options.map(o=>'<option value="'+o.id+'" '+(o.id===d.id?'selected':'')+'>'+o.name+' · '+o.origin+' · '+o.colour+'/'+o.clarity+' · '+cash(o.price*centreCount(p))+(fitsDesign(p,o)?'':' · Custom fit')+'</option>').join('')+'</select></label><small>'+options.length+' sample diamond options for this listing</small></div><p class="atelier-review-total"><span>Sample total</span><strong>'+cash(line.price)+'</strong></p><button type="button" class="btn atelier-review-add" data-c-action="add">'+(custom?'Save custom-fit concept to bag':'Add configured piece to bag')+'</button><p class="muted fineprint">'+(custom?'Demo estimate only. The new mount and finished preview need separate approval.':'Demo only. No payment is taken.')+'</p><button type="button" class="linkbtn" data-c-action="reset">Start over</button></section>';
  return '<div class="atelier-review">'+preview+summary+'</div>';
 }
 const composerIcons={
@@ -164,8 +211,8 @@ function composeEvent(b) {
  let focus='#composer-stage', persistScroll=false;
  if(Object.hasOwn(a,'cCategory')){composer.category=a.cCategory;composer.limit=12;focus='[data-c-category="'+a.cCategory+'"]';persistScroll=true;}
  if(Object.hasOwn(a,'cShape')){composer.shape=a.cShape;composer.limit=12;focus='[data-c-shape="'+a.cShape+'"]';persistScroll=true;}
- if(a.cDesign){const p=composerDesign(a.cDesign);if(!p)return true;const d=composerStone();if(d&&!fitsDesign(p,d))composer.stone=null;const last=composerVariant();composer.design=p.id;swapListing(listingChoice(p,p.metals.includes(composer.metal)?composer.metal:p.metal,last?.base===p.id?last.weight:null));focus='[data-c-design="'+p.id+'"]';persistScroll=true;}
- if(a.cStone){const d=composerStone(a.cStone),p=composerDesign();if(!d)return true;if(p&&!fitsDesign(p,d)){composer.design=null;composer.metal=null;composer.variant=null;}composer.stone=d.id;focus='[data-c-stone="'+d.id+'"]';persistScroll=true;}
+ if(a.cDesign){const p=composerDesign(a.cDesign);if(!p)return true;const d=composerStone();if(d&&!supportsDesign(p,d))composer.stone=null;const last=composerVariant();composer.design=p.id;swapListing(listingChoice(p,p.metals.includes(composer.metal)?composer.metal:p.metal,last?.base===p.id?last.weight:null));focus='[data-c-design="'+p.id+'"]';persistScroll=true;}
+ if(a.cStone){const d=composerStone(a.cStone),p=composerDesign();if(!d)return true;if(composer.flow==='diamond'&&d.id!==composer.stone)composer.category='';if(p&&!supportsDesign(p,d)){composer.design=null;composer.metal=null;composer.variant=null;}composer.stone=d.id;focus='[data-c-stone="'+d.id+'"]';persistScroll=true;}
  if(a.cReviewShape){const cur=composerStone(),list=composerStones().filter(d=>d.shape===a.cReviewShape);
   const pick=list.sort((x,y)=>((x.origin!==cur?.origin)-(y.origin!==cur?.origin))+(Math.abs(x.carat-(cur?.carat||0))-Math.abs(y.carat-(cur?.carat||0)))*.35)[0];
   if(pick)composer.stone=pick.id;focus='[data-c-review-shape="'+a.cReviewShape+'"]';persistScroll=true;
