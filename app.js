@@ -168,7 +168,7 @@ function add(item){const entry=bag.find(p=>p.id===item.id);if(entry)entry.qty++;
 function counts(){$('#bagCount').textContent=bag.reduce((n,p)=>n+p.qty,0);$('#savedCount').textContent=saved.length;}
 function sum(items){return items.reduce((n,p)=>n+p.price*p.qty,0);}
 function orderLines(items,rem=false){return items.map(p=>{const [config,diamond,metal,listing]=compositionParts(p.id)||[];
- return '<div class="row order-line"><div class="line-product">'+(config&&diamond&&metal?'<div class="line-cutout">'+pairVisual(config,diamond,metal,listing)+'</div>':'')+'<p><strong>'+p.name+'</strong><br><small>'+p.spec+' · Qty '+p.qty+'</small></p></div><div><b>'+cash(p.price*p.qty)+'</b>'+(rem?' <button class="linkbtn" data-remove="'+p.id+'">Remove one</button>':'')+'</div></div>';}).join('');}
+ return '<div class="row order-line"><div class="line-product">'+(config&&diamond&&metal?'<div class="line-cutout">'+pairVisual(config,diamond,metal)+'</div>':'')+'<p><strong>'+p.name+'</strong><br><small>'+p.spec+' · Qty '+p.qty+'</small></p></div><div><b>'+cash(p.price*p.qty)+'</b>'+(rem?' <button class="linkbtn" data-remove="'+p.id+'">Remove one</button>':'')+'</div></div>';}).join('');}
 function bagPage(){return '<div class="wrap space-bottom">'+head('Selection','Your bag','The demo preserves the exact diamond and setting you choose.')+(bag.length?'<div class="panel">'+orderLines(bag,true)+'<dl><dt class="total">Sample subtotal</dt><dd class="total">'+cash(sum(bag))+'</dd></dl><a href="#checkout" class="btn">Preview checkout</a></div>':'<div class="empty">Your bag is empty. <a class="textlink" href="#atelier">Design a ring</a></div>')+'</div>';}
 function checkout(){return '<div class="wrap space-bottom">'+head('Simulated checkout','Review the sample order','This preview does not request contact, address or card details.')+(bag.length?'<div class="panel">'+orderLines(bag)+'<dl><dt class="total">Sample total</dt><dd class="total">'+cash(sum(bag))+'</dd></dl><p class="muted">Shipping, tax and payment are not processed in this demo.</p><button class="btn" data-action="place">Generate sample order</button></div>':'<div class="empty">Add an item to your bag first. <a class="textlink" href="#atelier">Design a ring</a></div>')+'</div>';}
 function invoice(){return '<div class="wrap space-bottom invoice">'+head('Order preview','Sample invoice','Illustration only. Not a tax invoice or proof of payment.')+(order?'<div class="panel"><p class="eyebrow">Reference '+order.id+'</p>'+orderLines(order.lines)+'<dl><dt class="total">Sample total</dt><dd class="total">'+cash(sum(order.lines))+'</dd></dl><div class="actions"><button class="btn" data-action="print">Print or save as PDF</button><button class="btn alt" data-action="whatsapp">Preview WhatsApp message</button></div><p class="muted">No WhatsApp message will be sent.</p><div id="whats"></div></div>':'<div class="empty">Complete a sample checkout in this tab first.</div>')+'</div>';}
@@ -185,7 +185,8 @@ function render(isNav=false){
   openComposer('jewellery',variantIndex.get(arg));
   const cuts=[...composerDesign().cuts,...composerDesign().customCuts];
   const wantedCut=cuts.includes(cut)?cut:(arg==='J16'||arg.startsWith('J24')?'Pear':cuts[0]);
-  const previewCut=composerStones().find(d=>d.shape===wantedCut);
+  const choices=composerStones();
+  const previewCut=choices.find(d=>d.id===cut)||choices.find(d=>d.shape===wantedCut);
   if(previewCut){composer.stone=previewCut.id;composeSetStage('review');}
  }
  page=next;if(page==='atelier')saveComposer();currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
