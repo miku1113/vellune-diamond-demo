@@ -164,9 +164,10 @@ function render(isNav=false){
  if(isNav||next!==page){filter={};shown=24;if(next==='diamonds'&&shapes.includes(arg))filter.shape=arg;if(next==='diamonds'&&['Natural','Lab-grown'].includes(arg))filter.origin=arg;if(next==='jewellery'&&Object.keys(categoryNames).includes(arg))filter.type=arg;}
  if((isNav||page!==next)&&next==='atelier'&&arg==='overview')composer=blankComposer();
  if((isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
- if((isNav||page!==next)&&next==='atelier'&&(arg==='J16'||/^J24(?:-[1-3][1-4])?$/.test(arg||''))){
+ if((isNav||page!==next)&&next==='atelier'&&variantIndex.has(arg)){
   openComposer('jewellery',variantIndex.get(arg));
-  const wantedCut=composerDesign().cuts.includes(cut)?cut:'Pear';
+  const cuts=composerDesign().cuts;
+  const wantedCut=cuts.includes(cut)?cut:(arg==='J16'||arg.startsWith('J24')?'Pear':cuts[0]);
   const previewCut=composerStones().find(d=>d.shape===wantedCut);
   if(previewCut){composer.stone=previewCut.id;composeSetStage('review');}
  }
