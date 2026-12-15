@@ -10,34 +10,57 @@
 .atelier-entry-arrow{font-size:20px;color:var(--wine)}
 .atelier-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--wine);background:var(--canvas)}
 .atelier-icon svg{width:25px;height:25px}
-.atelier-stepper{display:block;margin:0 0 19px;border:0;padding:0}
-.atelier-stepper ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--paper)}
-.atelier-stepper li{min-width:0}
-.atelier-stepper li+li{border-inline-start:1px solid var(--line)}
-.atelier-step{width:100%;height:100%;min-height:84px;display:flex;align-items:center;text-align:left;gap:clamp(7px,1vw,14px);padding:12px clamp(9px,1.3vw,20px);color:var(--ink);background:transparent;border:0;border-bottom:3px solid transparent}
+/* A compact, centered progress trail directly beneath the header. */
+.atelier-stepper{display:block;width:100%;margin:0;padding:9px 0 5px;border:0}
+.atelier-stepper ol{display:flex;justify-content:center;align-items:center;gap:0;list-style:none;margin:0;padding:0}
+.atelier-step-item{display:flex;align-items:center;position:relative;gap:6px;min-width:0;min-height:38px}
+.atelier-step-item+.atelier-step-item{margin-inline-start:clamp(15px,2vw,28px)}
+.atelier-step-item+.atelier-step-item::before{content:"";position:absolute;left:calc(clamp(15px,2vw,28px) / -2);width:5px;height:5px;border-top:1px solid var(--muted);border-right:1px solid var(--muted);opacity:.5;transform:translateX(-64%) rotate(45deg)}
+.atelier-step{display:inline-flex;align-items:center;gap:6px;padding:4px 0;min-height:32px;color:var(--ink);background:transparent;border:0;white-space:nowrap}
+.atelier-step strong{font-size:13px;font-weight:550}
 .atelier-step:disabled{opacity:1;cursor:default;color:var(--muted)}
-.atelier-step:not(:disabled):hover,.atelier-step[aria-current=step]{background:var(--canvas)}
-.atelier-step[aria-current=step]{border-bottom-color:var(--wine)}
-.atelier-step[aria-current=step] .atelier-icon{background:var(--wine);color:var(--paper)}
-.atelier-step-copy{min-width:0;display:grid;gap:3px}
-.atelier-step-copy strong{font-size:16px;font-weight:650}
-.atelier-step-copy small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atelier-step-number,.atelier-step-change{color:var(--wine);font-size:11px;font-weight:650}
-.atelier-step-change{margin-inline-start:auto;text-decoration:underline;text-underline-offset:3px}
-.atelier-step:focus-visible,.atelier-entry:focus-visible{outline:2px solid var(--wine);outline-offset:-3px}
+.atelier-step:not(:disabled):hover strong{text-decoration:underline;text-underline-offset:3px}
+.atelier-step[aria-current=step]{color:var(--wine)}
+.atelier-step[aria-current=step] strong,.is-complete .atelier-step strong{font-weight:700}
+.atelier-step-number{width:18px;height:18px;display:grid;place-items:center;flex:none;border-radius:50%;background:var(--line);color:var(--ink);font-size:10px;font-weight:700}
+.atelier-step[aria-current=step] .atelier-step-number{background:var(--wine);color:var(--paper)}
+.is-complete .atelier-step-number{background:transparent;color:#247153;font-size:16px}
+.atelier-step-picked{display:flex;align-items:center;gap:6px;min-width:0}
+.atelier-step-detail{max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.atelier-step-link,.atelier-review-links button{min-height:28px;padding:0;border:0;background:transparent;color:var(--wine);font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.atelier-step:focus-visible,.atelier-step-link:focus-visible,.atelier-entry:focus-visible,.atelier-review-links button:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 .atelier-step .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:760px){.atelier-step-change{display:none}}
+.atelier-review{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr);gap:clamp(18px,3vw,44px);align-items:start;margin-top:14px}
+.atelier-review-photo{margin:0;min-width:0}
+.atelier-review-photo .composer-picture{min-height:clamp(275px,44vw,550px);background:var(--paper)}
+.atelier-review-photo .composer-picture .setting-photo-visual{max-height:clamp(275px,44vw,550px);width:100%}
+.atelier-review-photo figcaption{margin-top:7px;color:var(--muted);font-size:11px}
+.atelier-review-summary h1{font-size:clamp(27px,3.1vw,46px);letter-spacing:-.04em;line-height:1.05;margin:0 0 6px}
+.atelier-review-progress{margin:0 0 13px}
+.atelier-review-items{margin:0;padding:0;list-style:none}
+.atelier-review-items li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:9px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:13px}
+.atelier-review-items .cutout{width:56px;height:56px;object-fit:contain;background:var(--paper)}
+.atelier-review-items small{display:block;color:var(--muted);margin-top:3px}
+.atelier-review-links{display:flex;gap:9px}
+.atelier-review-total{display:grid;gap:2px;margin:13px 0}
+.atelier-review-total>span{color:var(--muted);font-size:12px}
+.atelier-review-total>strong{font-size:26px;color:var(--ink)}
+.atelier-review-add{width:100%;border-radius:100px}
+@media(max-width:760px){
+ .atelier-step-detail{display:none}
+ .atelier-review{grid-template-columns:minmax(0,1fr);gap:16px}
+ .atelier-review-photo .composer-picture,.atelier-review-photo .composer-picture .setting-photo-visual{max-height:310px;min-height:0}
+}
 @media(max-width:620px){
  .atelier-entries{grid-template-columns:minmax(0,1fr);gap:10px}
  .atelier-entry{min-height:99px}
- .atelier-stepper{margin-bottom:12px}
- .atelier-step{display:grid;position:relative;justify-items:center;text-align:center;align-content:start;gap:4px;padding:8px 4px}
- .atelier-step-number{position:absolute;top:9px;left:6px;font-size:9px}
- .atelier-step .atelier-icon{width:29px;height:29px}
- .atelier-step .atelier-icon svg{width:19px;height:19px}
- .atelier-step-copy{max-width:100%;gap:2px}
- .atelier-step-copy strong{font-size:13px}
- .atelier-step-copy small{font-size:10px}
+ .atelier-stepper ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ .atelier-step-item{display:grid;justify-items:center;align-content:start;gap:0}
+ .atelier-step-item+.atelier-step-item{margin:0}
+ .atelier-step-item+.atelier-step-item::before{left:0;top:13px}
+ .atelier-step strong{font-size:12px}
+ .atelier-step-picked{gap:8px}
+ .atelier-step-link{min-height:30px}
 }
 .composer-layout{display:grid;grid-template-columns:minmax(270px,.77fr) minmax(0,1.23fr);gap:20px;align-items:start}
 .composer-preview{background:var(--paper);border:1px solid var(--line);min-width:0;position:sticky;top:9px}

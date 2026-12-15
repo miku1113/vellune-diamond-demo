@@ -80,7 +80,10 @@ function composeReviewStage(){
  const p=composerDesign(),d=composerStone(),v=composerVariant(),line=composedLine(p,d,composer.metal,v);
  if(!line)return '<p class="empty">Finish choosing compatible pieces before review.</p>';
  const options=composerStones(), cuts=p.cuts.filter(c=>options.some(x=>x.shape===c));
- return '<h3 id="composer-stage">Review your jewellery</h3><p class="muted">The setting stays the same when you switch to another compatible diamond.</p><div class="c-swap"><strong>Try other cuts on this design</strong><div class="c-pills" aria-label="Try another diamond cut">'+cuts.map(c=>'<button type="button" aria-pressed="'+(d.shape===c)+'" data-c-review-shape="'+c+'">'+c+'</button>').join('')+'</div><label>Diamond option<select id="composer-review-option">'+options.map(o=>'<option value="'+o.id+'" '+(o.id===d.id?'selected':'')+'>'+o.name+' · '+o.origin+' · '+o.colour+'/'+o.clarity+' · '+cash(o.price*centreCount(p))+'</option>').join('')+'</select></label><small>24 sample diamond options for this listing</small></div><dl class="spec-table"><dt>Category</dt><dd>'+typeGroups[p.type]+'</dd><dt>Setting</dt><dd>'+p.name+' · '+(v?.id||p.id)+'</dd><dt>Metal</dt><dd>'+composer.metal+'</dd><dt>Diamond</dt><dd>'+d.name+' · '+d.id+'</dd><dt>Origin</dt><dd>'+d.origin+'</dd><dt>Diamond count</dt><dd>'+centreCount(p)+(centreCount(p)===2?' (simulated pair)':'')+'</dd><dt>Colour / clarity</dt><dd>'+d.colour+' / '+d.clarity+'</dd><dt><b>Sample total</b></dt><dd><b>'+cash(line.price)+'</b></dd></dl><div class="actions"><button class="linkbtn" data-c-action="edit-setting">Change setting</button><button class="linkbtn" data-c-action="edit-diamond">Browse all compatible stones</button></div>';
+ const row=(key,item,detail,price)=>'<li>'+photo(item)+'<div><strong>'+item.name+'</strong><small>'+detail+'</small><div class="atelier-review-links"><button type="button" data-c-stage="'+key+'">View</button><button type="button" data-c-remove="'+key+'" aria-label="Remove '+key+'">Remove</button></div></div><b>'+cash(price)+'</b></li>';
+ const preview='<figure class="atelier-review-photo" aria-label="Configured jewellery"><div class="composer-picture">'+pairVisual(p,d,composer.metal)+'</div><figcaption>Illustrative preview. Not to scale.'+(composer.metal!==p.metal?' Photo shows the '+p.metal+' reference finish.':'')+'</figcaption></figure>';
+ const summary='<section class="atelier-review-summary" aria-labelledby="composer-stage"><h1 id="composer-stage">'+(p.type==='Ring'?'Your completed ring':'Your completed piece')+'</h1><p class="muted atelier-review-progress">Step 3 of 3 · '+typeGroups[p.type]+'</p><ul class="atelier-review-items">'+row('setting',p,composer.metal,settingQuote(p,composer.metal))+row('diamond',d,d.origin+' · '+d.colour+' / '+d.clarity+(centreCount(p)===2?' · Matched pair':''),d.price*centreCount(p))+'</ul><div class="c-swap"><strong>Try another cut</strong><div class="c-pills" aria-label="Try another diamond cut">'+cuts.map(c=>'<button type="button" aria-pressed="'+(d.shape===c)+'" data-c-review-shape="'+c+'">'+c+'</button>').join('')+'</div><label>Diamond option<select id="composer-review-option">'+options.map(o=>'<option value="'+o.id+'" '+(o.id===d.id?'selected':'')+'>'+o.name+' · '+o.origin+' · '+o.colour+'/'+o.clarity+' · '+cash(o.price*centreCount(p))+'</option>').join('')+'</select></label><small>24 sample diamond options for this listing</small></div><p class="atelier-review-total"><span>Sample total</span><strong>'+cash(line.price)+'</strong></p><button type="button" class="btn atelier-review-add" data-c-action="add">Add configured piece to bag</button><p class="muted fineprint">Demo only. No payment is taken.</p><button type="button" class="linkbtn" data-c-action="reset">Start over</button></section>';
+ return '<div class="atelier-review">'+preview+summary+'</div>';
 }
 const composerIcons={
  setting:'<circle cx="12" cy="14.6" r="6.1"/><path d="m12 8.5-3.1-3.2 1.3-1.8h3.6l1.3 1.8L12 8.5z"/>',
@@ -95,13 +98,11 @@ function composerCanVisit(key){
  return key===order[0]||(key===order[1]&&(order[0]==='diamond'?!!composerStone():!!composerDesign()))||(key==='review'&&composerCanReview());
 }
 function composerStepper(){
- const p=composerDesign(),d=composerStone(),names={setting:'Setting',diamond:'Diamond',review:'Your piece'};
+ const p=composerDesign(),d=composerStone(),names={setting:'Setting',diamond:'Diamond',review:p?.type==='Ring'?'Your ring':'Your piece'};
  return '<nav class="atelier-stepper" aria-label="Design progress"><ol>'+composerOrder().map((key,i)=>{
   const current=key===composer.stage,enabled=composerCanVisit(key);
-  const chosen=key==='setting'?p:key==='diamond'?d:null;
-  const price=key==='setting'&&p?settingQuote(p,composer.metal):key==='diamond'&&d?d.price*centreCount(p):0;
-  const detail=chosen?chosen.name+' · '+cash(price):key==='review'?(enabled?'Review your selection':'Choose both first'):(current?'Browsing':enabled?'Browse':'Choose step '+i+' first');
-  return '<li><button type="button" data-c-stage="'+key+'" class="atelier-step" '+(current?'aria-current="step" ':'')+(!enabled?'disabled ':'')+'><span class="atelier-step-number" aria-hidden="true">0'+(i+1)+'</span><span class="sr-only">Step '+(i+1)+': </span>'+composerIcon(key)+'<span class="atelier-step-copy"><strong>'+names[key]+'</strong><small>'+detail+'</small></span>'+(chosen&&!current?'<span class="atelier-step-change">Change</span>':'')+'</button></li>';
+  const chosen=key==='setting'?p:key==='diamond'?d:null,complete=!!chosen&&!current;
+  return '<li class="atelier-step-item'+(complete?' is-complete':'')+(current?' is-current':'')+'"><button type="button" data-c-stage="'+key+'" class="atelier-step" '+(current?'aria-current="step" ':'')+(!enabled?'disabled ':'')+'><span class="atelier-step-number" aria-hidden="true">'+(complete?'✓':i+1)+'</span><span class="sr-only">Step '+(i+1)+': </span><strong>'+names[key]+'</strong>'+(complete?'<span class="sr-only">, selected</span>':'')+'</button>'+(complete?'<span class="atelier-step-picked"><span class="atelier-step-detail" title="'+chosen.name+'">'+chosen.name+'</span><button type="button" class="atelier-step-link" data-c-stage="'+key+'" aria-label="View '+key+'">View</button><button type="button" class="atelier-step-link" data-c-remove="'+key+'" aria-label="Remove '+key+'">Remove</button></span>':'')+'</li>';
  }).join('')+'</ol></nav>';
 }
 function composerStart(){
@@ -111,10 +112,11 @@ function composerStart(){
 function builderPage(){
  const p=composerDesign(),d=composerStone();
  if(composer.stage==='start')return composerStart();
+ if(composer.stage==='review'&&composerCanReview())return '<div class="wrap space-bottom composer-page composer-review-page">'+composerStepper()+composeReviewStage()+'</div>';
  const nextText=composer.stage==='setting'?(d?'Review your piece':'Continue to diamonds'):(p?'Review your piece':'Continue to settings');
  const canNext=composer.stage==='setting'?!!p:!!d;
  const controls='<div class="actions composer-actions"><button class="btn alt" data-c-action="back">Back</button>'+(composer.stage==='review'?'<button class="btn" data-c-action="add">Add configured piece to bag</button>':'<button class="btn" data-c-action="next" '+(!canNext?'disabled':'')+'>'+nextText+'</button>')+'<button class="linkbtn" data-c-action="reset">Start over</button></div>';
- return '<div class="wrap space-bottom composer-page">'+head('The jewellery atelier','Design your piece',composer.flow==='diamond'?'Diamond-first: select a stone, then find jewellery designed to fit it.':'Jewellery-first: choose a setting, then find a diamond designed to fit it.')+composerStepper()+'<div class="composer-layout">'+composePreview()+'<section class="panel composer-panel">'+controls+(composer.stage==='setting'?composeSettingsStage():composer.stage==='diamond'?composeStonesStage():composeReviewStage())+'</section></div></div>';
+ return '<div class="wrap space-bottom composer-page">'+composerStepper()+head('The jewellery atelier','Design your piece',composer.flow==='diamond'?'Diamond-first: select a stone, then find jewellery designed to fit it.':'Jewellery-first: choose a setting, then find a diamond designed to fit it.')+'<div class="composer-layout">'+composePreview()+'<section class="panel composer-panel">'+controls+(composer.stage==='setting'?composeSettingsStage():composer.stage==='diamond'?composeStonesStage():composeReviewStage())+'</section></div></div>';
 }
 function composeSetStage(next){composer.stage=next;composer.shape='';composer.origin='';composer.limit=12;}
 function composeEvent(b) {
@@ -123,6 +125,13 @@ function composeEvent(b) {
  if(page!=='atelier'||!Object.keys(a).some(k=>k.startsWith('c')&&k[1]&&k[1]===k[1].toUpperCase()))return false;
  if(a.cStage){
   if(a.cStage!==composer.stage&&composerCanVisit(a.cStage)){composeSetStage(a.cStage);composeRender('[aria-current="step"].atelier-step');}
+  return true;
+ }
+ if(a.cRemove==='setting'||a.cRemove==='diamond'){
+  if(a.cRemove==='setting'){composer.design=null;composer.metal=null;composer.variant=null;composer.category='';if(composerStone()?.listing)composer.stone=null;}
+  else composer.stone=null;
+  composeSetStage(composerCanVisit(a.cRemove)?a.cRemove:composerOrder()[0]);
+  composeRender('[aria-current="step"].atelier-step');
   return true;
  }
  let focus='#composer-stage', persistScroll=false;
