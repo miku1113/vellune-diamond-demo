@@ -103,3 +103,24 @@ body[data-concept=gallery] .composer-picture{background:radial-gradient(ellipse 
 .line-cutout .custom-fit-visual span{display:none}
 .c-swap .c-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px}
 .c-swap .c-pills button{white-space:nowrap;flex:none}
+
+/* Let the fitted render define the frame; a fixed-height stage creates bands. */
+body[data-concept] .composer-picture:has(> img.finished-piece-photo){
+ display:block;
+ min-height:0;
+ max-height:none;
+ background:none;
+}
+body[data-concept] .composer-picture>img.finished-piece-photo{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:none;
+ padding:0;
+ object-fit:contain;
+}
+.atelier-review-photo:has(> .composer-picture > img.finished-piece-photo){
+ width:100%;
+ max-width:640px;
+ justify-self:center;
+}
