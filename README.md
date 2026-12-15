@@ -1,2 +1,13 @@
-# vellune-diamond-demo
-Client showcase: diamond and fine jewellery storefront, ring builder, and simulated checkout. Fictional inventory; no transactions.
+# Vellune | Diamond storefront concept
+
+Client-showcase prototype for a setting-first diamond and jewellery storefront. Vellune is a fictional brand. The catalogue, asset likenesses, grading and prices are illustrative; no orders, payments, personal data, messages or third-party API requests are sent. The confidential commercial proposal is not part of this repository.
+
+## Try it locally
+
+Run `python3 -m http.server 8000` in this folder, then open http://localhost:8000. The same static files can serve from GitHub Pages (`main`, `/ (root)`); no secrets, package install or build step. Link directly to the builder with `#atelier`.
+
+Demo: Design a ring → select a setting → choose a compatible stone → see the price and shape change → add to bag → simulate checkout → print/save a sample invoice. Saved items and the bag stay in the local browser.
+
+Reference journeys: [Brilliance](https://www.brilliance.com/loose-diamonds) (diamond filtering and ring building), [77 Diamonds](https://www.77diamonds.com/diamonds/loose-diamonds) (setting and shape navigation), [Brilliant Earth](https://www.brilliantearth.com/diamond/shop-all/) (stone comparison criteria). No retailer content, graphics or catalogue data were copied.
+
+Production requirements include supplier inventory and server-side compatibility/price/availability validation, accounts and admin, payment gateway, order records, GST/shipping, invoice and WhatsApp Business integration, and catalogue media. The demo does not implement those integrations.
