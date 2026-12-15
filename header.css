@@ -66,3 +66,8 @@ body > header{position:relative;z-index:12}
  .mobile-drawer[open]{animation:drawer-in .23s ease-out both}
  @keyframes drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 }
+@media(max-width:780px){
+ .drawer-top{position:sticky;top:0;z-index:1;background:var(--nav)}
+ .mobile-drawer .nav-trigger,.mobile-drawer a,.mobile-menu-button,.drawer-close{-webkit-tap-highlight-color:transparent}
+ .mobile-drawer .nav-trigger[aria-expanded="true"]{background:var(--surface)}
+}
