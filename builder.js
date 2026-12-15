@@ -1,4 +1,4 @@
-/* Explicit demo compatibility rules and illustrative CAD-style composition. */
+/* Explicit demo compatibility rules and finished-piece catalogue previews. */
 const pairingRules=[
  ['J01',23500,2.1,'Round|Oval|Cushion|Pear'], ['J02',16000,1.45,'Round|Oval'], ['J03',18500,2.25,'Pear|Oval|Round'],
  ['J04',27500,2.1,'Oval|Round|Cushion|Radiant'], ['J05',26000,2.25,'Emerald|Asscher|Radiant|Baguette'], ['J06',21000,1.8,'Pear|Marquise'],
@@ -51,17 +51,17 @@ function openComposer(flow,p=null){
 }
 function composerSettings(){const d=composerStone();return builderDesigns.filter(p=>!d||fitsDesign(p,d));}
 function composerStones(){const v=composerVariant();return v?optionsForListing(v):stones;}
-function pairVisual(p,d,m){
- if(p)return setPhoto(p,d,m);
+function pairVisual(p,d,m,v){
+ if(p)return setPhoto(p,d,m,v);
  return d?'<div class="single-stone">'+photo(d,'eager')+'</div>':'<div class="single-stone visual-placeholder"><span>THE ATELIER</span><span>Choose a design or a diamond to begin.</span></div>';
 }
 function composePreview(){
  const p=composerDesign(),d=composerStone(),both=p&&d&&fitsDesign(p,d),pair=p&&centreCount(p)===2;
- return '<aside class="composer-preview" aria-label="Your piece"><div class="composer-picture">'+pairVisual(p,d,composer.metal)+'</div><div class="composer-preview-copy"><p class="eyebrow">'+(both?'Your configured piece':'LIVE PREVIEW')+'</p><h2>'+[p?.name,d?.name].filter(Boolean).join(' / ') .replace(/^$/,'Your piece')+'</h2><p class="muted">'+(p?(composer.metal||p.metal)+' · '+typeGroups[p.type]:d?d.origin+' · '+d.colour+' colour · '+d.clarity+' clarity':'Choose either starting point.')+'</p><dl class="spec-table"><dt>Setting</dt><dd>'+(p?cash(settingQuote(p,composer.metal)):'Not selected')+'</dd><dt>'+(pair?'Diamonds (2 ×)':'Diamond')+'</dt><dd>'+(d?cash(d.price*centreCount(p)):'Not selected')+'</dd><dt><strong>Sample total</strong></dt><dd><strong>'+cash(composerPrice(p,d,composer.metal))+'</strong></dd></dl><p class="muted fineprint">Catalogue setting photo with the selected cutout. Not to scale.'+(p&&composer.metal&&composer.metal!==p.metal?' The photo shows the '+p.metal+' reference finish.':'')+(pair?' A simulated matched pair uses the selected stone reference twice; both stones are included in the total.':'')+'</p></div></aside>';
+ return '<aside class="composer-preview" aria-label="Your piece"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><div class="composer-preview-copy"><p class="eyebrow">'+(both?'Your configured piece':'LIVE PREVIEW')+'</p><h2>'+[p?.name,d?.name].filter(Boolean).join(' / ') .replace(/^$/,'Your piece')+'</h2><p class="muted">'+(p?(composer.metal||p.metal)+' · '+typeGroups[p.type]:d?d.origin+' · '+d.colour+' colour · '+d.clarity+' clarity':'Choose either starting point.')+'</p><dl class="spec-table"><dt>Setting</dt><dd>'+(p?cash(settingQuote(p,composer.metal)):'Not selected')+'</dd><dt>'+(pair?'Diamonds (2 ×)':'Diamond')+'</dt><dd>'+(d?cash(d.price*centreCount(p)):'Not selected')+'</dd><dt><strong>Sample total</strong></dt><dd><strong>'+cash(composerPrice(p,d,composer.metal))+'</strong></dd></dl><p class="muted fineprint">'+previewPhotographyNote(p,d,composer.metal)+(pair?' Both stones are included in the sample total.':'')+'</p></div></aside>';
 }
 function composeTile(item,kind){
  const isStone=kind==='stone',sel=(isStone?composer.stone:composer.design)===item.id;
- return '<button data-c-'+kind+'="'+item.id+'" aria-pressed="'+sel+'" type="button" class="composer-tile">'+(!isStone&&composerStone()?setPhoto(item,composerStone(),item.metal):photo(item))+'<span><b>'+item.name+'</b><small>'+(isStone?item.origin+' · '+item.colour+' · '+item.clarity:item.cuts.join(', '))+'</small><strong>'+cash(isStone?item.price*centreCount(composerDesign()):settingQuote(item,item.metal))+(isStone&&centreCount(composerDesign())===2?' / pair':'')+'</strong></span></button>';
+ return '<button data-c-'+kind+'="'+item.id+'" aria-pressed="'+sel+'" type="button" class="composer-tile">'+(!isStone&&composerStone()?setPhoto(item,composerStone(),sel?composer.metal:item.metal):photo(item))+'<span><b>'+item.name+'</b><small>'+(isStone?item.origin+' · '+item.colour+' · '+item.clarity:item.cuts.join(', '))+'</small><strong>'+cash(isStone?item.price*centreCount(composerDesign()):settingQuote(item,item.metal))+(isStone&&centreCount(composerDesign())===2?' / pair':'')+'</strong></span></button>';
 }
 function composeCategories(options){return '<div class="c-pills" aria-label="Choose jewellery category">'+['',...Object.keys(typeGroups)].map(group=>{
  const count=group?options.filter(p=>p.type===group).length:options.length;
@@ -81,7 +81,7 @@ function composeReviewStage(){
  if(!line)return '<p class="empty">Finish choosing compatible pieces before review.</p>';
  const options=composerStones(), cuts=p.cuts.filter(c=>options.some(x=>x.shape===c));
  const row=(key,item,detail,price)=>'<li>'+photo(item)+'<div><strong>'+item.name+'</strong><small>'+detail+'</small><div class="atelier-review-links"><button type="button" data-c-stage="'+key+'">View</button><button type="button" data-c-remove="'+key+'" aria-label="Remove '+key+'">Remove</button></div></div><b>'+cash(price)+'</b></li>';
- const preview='<figure class="atelier-review-photo" aria-label="Configured jewellery"><div class="composer-picture">'+pairVisual(p,d,composer.metal)+'</div><figcaption>Illustrative preview. Not to scale.'+(composer.metal!==p.metal?' Photo shows the '+p.metal+' reference finish.':'')+'</figcaption></figure>';
+ const preview='<figure class="atelier-review-photo" aria-label="Configured jewellery"><div class="composer-picture">'+pairVisual(p,d,composer.metal,composerVariant())+'</div><figcaption>'+previewPhotographyNote(p,d,composer.metal)+'</figcaption></figure>';
  const summary='<section class="atelier-review-summary" aria-labelledby="composer-stage"><h1 id="composer-stage">'+(p.type==='Ring'?'Your completed ring':'Your completed piece')+'</h1><p class="muted atelier-review-progress">Step 3 of 3 · '+typeGroups[p.type]+'</p><ul class="atelier-review-items">'+row('setting',p,composer.metal,settingQuote(p,composer.metal))+row('diamond',d,d.origin+' · '+d.colour+' / '+d.clarity+(centreCount(p)===2?' · Matched pair':''),d.price*centreCount(p))+'</ul><div class="c-swap"><strong>Try another cut</strong><div class="c-pills" aria-label="Try another diamond cut">'+cuts.map(c=>'<button type="button" aria-pressed="'+(d.shape===c)+'" data-c-review-shape="'+c+'">'+c+'</button>').join('')+'</div><label>Diamond option<select id="composer-review-option">'+options.map(o=>'<option value="'+o.id+'" '+(o.id===d.id?'selected':'')+'>'+o.name+' · '+o.origin+' · '+o.colour+'/'+o.clarity+' · '+cash(o.price*centreCount(p))+'</option>').join('')+'</select></label><small>24 sample diamond options for this listing</small></div><p class="atelier-review-total"><span>Sample total</span><strong>'+cash(line.price)+'</strong></p><button type="button" class="btn atelier-review-add" data-c-action="add">Add configured piece to bag</button><p class="muted fineprint">Demo only. No payment is taken.</p><button type="button" class="linkbtn" data-c-action="reset">Start over</button></section>';
  return '<div class="atelier-review">'+preview+summary+'</div>';
 }

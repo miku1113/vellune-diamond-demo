@@ -27,3 +27,6 @@ Open `#atelier` to start with any sample diamond or any of the 24 base jewellery
 ### Per-listing diamond options and photo matching
 
 All 288 listings have 24 valid sample stone choices, or 6,912 listing/stone combinations. The loose-diamond catalogue still lists 48 separate base stones; additional choices are mock configuration options, not verified stock. The builder masks only the original centre-stone region on the same catalogue cutout and places the selected diamond at that design's calibrated angle. The base photo retains its reference metal finish. The setting tile, live review image, bag and saved combination stay consistent.
+
+### Full-piece render pilot
+Open `#atelier/J16` to begin on the yellow-gold Heartline review step. Pear, Round and Heart each use their own full generated render and mount. These represent the cut and metal, not exact grades or individual diamonds. Other settings and metals still use the original illustrative preview. No supplier photos or API were used.

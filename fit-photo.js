@@ -32,7 +32,7 @@ function mountMarkup(m,kind,color){
  return '<path d="M '+x+' '+(y-h*.52)+' C '+(x+w*.24)+' '+(y-h*.39)+' '+(x+w*.51)+' '+(y-h*.02)+' '+(x+w*.51)+' '+(y+h*.19)+' C '+(x+w*.49)+' '+(y+h*.59)+' '+(x-w*.49)+' '+(y+h*.59)+' '+(x-w*.51)+' '+(y+h*.19)+' C '+(x-w*.51)+' '+(y-h*.02)+' '+(x-w*.25)+' '+(y-h*.40)+' '+x+' '+(y-h*.52)+' Z" '+kind+'/>';
 }
 let mountSerial=0;
-function setPhoto(p,d,m){
+function legacySettingPhoto(p,d,m){
  const mount=photoMounts[p.image.split('/').at(-1).split('.')[0]];
  if(!d||!mount)return photo(p,'eager');
  const id='photo-mount-'+(++mountSerial),tone=photoMetal[m]||photoMetal[p.metal]||photoMetal.Platinum;
@@ -48,4 +48,24 @@ function setPhoto(p,d,m){
   return under+image;
  };
  return '<svg class="composer-visual setting-photo-visual" role="img" aria-label="'+p.name+' setting with '+d.name+'" viewBox="0 0 480 440"><defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="480" height="440" style="mask-type:luminance"><rect width="480" height="440" fill="white"/>'+mount.map(a=>mountMarkup(a,'fill="black"')).join('')+'</mask></defs><image class="setting-photo" href="'+p.image+'" width="480" height="440" mask="url(#'+id+')"/>'+mount.map(stoneAt).join('')+'</svg>';
+}
+
+/* Whole-piece concept renders. Never claim these represent a specific graded stone. */
+const finishedPieceRenders=new Map([
+ ['J16|18k Yellow Gold|Pear','assets/finished/heartline-yellow-pear.webp'],
+ ['J16|18k Yellow Gold|Round','assets/finished/heartline-yellow-round.webp'],
+ ['J16|18k Yellow Gold|Heart','assets/finished/heartline-yellow-heart.webp']
+]);
+function finishedPhotoPath(p,d,m){
+ return p&&d?finishedPieceRenders.get([p.id,m,d.shape].join('|'))||'':'';
+}
+function setPhoto(p,d,m){
+ const path=finishedPhotoPath(p,d,m);
+ if(!path)return legacySettingPhoto(p,d,m);
+ const alt=(p.name+' in '+m+' with a '+d.shape+' cut, complete demo render').replace(/[&"<]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[c]));
+ return '<img class="cutout finished-piece-photo" src="'+path+'" alt="'+alt+'" decoding="async">';
+}
+function previewPhotographyNote(p,d,m){
+ if(finishedPhotoPath(p,d,m))return 'Full-piece demo render for this cut and metal. Stone size and grade are illustrative.';
+ return 'Illustrative preview. Not to scale.'+(p&&m&&m!==p.metal?' Photo shows the '+p.metal+' reference finish.':'');
 }
