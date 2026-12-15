@@ -1,0 +1,26 @@
+/* Store navigation: one shared set of menus for mouse, touch and keyboard. */
+body > header{position:relative;z-index:12}
+.store-nav{gap:clamp(16px,3vw,42px);align-self:stretch}
+.nav-entry{display:flex;align-items:stretch}
+.nav-trigger{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink);padding:0 2px;font-weight:600;font-size:14px;white-space:nowrap}
+.nav-trigger[aria-expanded="true"],.section-current .nav-trigger{border-bottom-color:var(--accent);color:var(--accent)}
+.nav-chevron{width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin-top:-3px}
+.nav-trigger[aria-expanded="true"] .nav-chevron{transform:rotate(225deg);margin-top:3px}
+.nav-drop[hidden]{display:none}
+.nav-drop{position:absolute;top:100%;inset-inline:0;background:var(--nav);border-block:1px solid var(--edge);box-shadow:0 12px 24px #21141716;max-height:65vh;max-height:65dvh;overflow-y:auto;overscroll-behavior:contain}
+.nav-drop-inner{width:min(1310px,calc(100% - 80px));margin:auto;padding:30px 0 34px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,76px)}
+.drop-title{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--ink)}
+.drop-links{display:grid;gap:1px;align-content:start}
+.drop-links a{padding:8px 6px;white-space:normal;line-height:1.35;font-size:14px;text-underline-offset:3px;overflow-wrap:anywhere}
+.drop-links a:hover,.drop-links a:focus-visible{color:var(--accent);text-decoration:underline;background:var(--surface)}
+.drop-links small{display:block;margin-top:4px;font-size:12px;font-weight:400;line-height:1.5}
+.drop-shapes .drop-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+.drop-shapes a{display:flex;align-items:center;gap:8px}
+.drop-shapes img{object-fit:contain;mix-blend-mode:multiply;flex:none}
+@media(max-width:780px){
+ .store-nav{gap:8px;padding-top:0;padding-bottom:0}
+ .nav-trigger{font-size:13px;gap:5px}
+ .nav-drop-inner{width:calc(100% - 30px);grid-template-columns:minmax(0,1fr);gap:14px;padding:17px 0 24px}
+ .drop-group+.drop-group{border-top:1px solid var(--edge);padding-top:12px}
+ .drop-links a{min-height:40px}
+}

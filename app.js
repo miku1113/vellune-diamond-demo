@@ -137,7 +137,9 @@ function scope(){return '<div class="wrap space-bottom">'+head('Client presentat
 function render(isNav=false){
  const [address,arg]=location.hash.slice(1).split('/');
  const next=(['diamonds','jewellery','atelier','bag','checkout','invoice','saved','guide','scope','product','compare'].includes(address))?address:'home';
- if(isNav||next!==page){filter={};shown=24;if(next==='diamonds'&&shapes.includes(arg))filter.shape=arg;if(next==='jewellery'&&Object.keys(categoryNames).includes(arg))filter.type=arg;}
+ if(isNav||next!==page){filter={};shown=24;if(next==='diamonds'&&shapes.includes(arg))filter.shape=arg;if(next==='diamonds'&&['Natural','Lab-grown'].includes(arg))filter.origin=arg;if(next==='jewellery'&&Object.keys(categoryNames).includes(arg))filter.type=arg;}
+ if((isNav||page!==next)&&next==='atelier'&&arg==='overview')composer=blankComposer();
+ if((isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
  if((isNav||page!==next)&&next==='atelier'&&arg==='J16'){
   openComposer('jewellery',variantIndex.get('J16'));
   const pear=composerStones().find(d=>d.shape==='Pear');
@@ -146,7 +148,7 @@ function render(isNav=false){
  page=next;currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
  const renderers={home,diamonds:()=>catalog(true),jewellery:()=>catalog(false),atelier:builderPage,bag:bagPage,checkout,invoice,guide,scope,product:()=>productPage(currentProduct),compare:comparePage,saved:()=>'<div class="wrap space-bottom">'+head('Your shortlist','Saved pieces','Favourites are stored only in this browser.')+'<div class="grid catalogue-grid">'+(allProducts.filter(p=>saved.includes(p.id)).map(card).join('')||'<p class="empty">Nothing saved yet. Select the heart on any sample.</p>')+'</div></div>'};
  $('#app').innerHTML=renderers[page]();if(['diamonds','jewellery'].includes(page)){$('#search').value=filter.q||'';results();}
- document.querySelectorAll('header nav a').forEach(a=>a.getAttribute('href')==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));counts();
+ document.querySelectorAll('.nav-trigger').forEach(b=>b.closest('.nav-entry').classList.toggle('section-current',b.getAttribute('aria-controls')==='nav-'+page));counts();
  if(isNav){if($('#details').open)$('#details').close();window.scrollTo(0,0);$('#app').focus({preventScroll:true});}
 }
 function detail(p){$('#detailBody').innerHTML='<button class="btn alt close" data-action="close">Close</button><p class="eyebrow">Sample catalogue / '+p.id+'</p><h2 id="detailTitle">'+p.name+'</h2><div class="detail-art">'+art(p)+'</div><p>'+label(p)+(p.cut?' · '+p.cut+' cut':'')+'</p><p class="price">'+cash(p.price)+'</p><div class="actions"><button class="btn" data-add="'+p.id+'">Add to demo bag</button>'+fav(p.id)+'</div><p class="muted">Illustrative specification and pricing. No grading report is issued for this sample.</p>';if(!$('#details').open)$('#details').showModal();}
@@ -187,6 +189,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  case 'print':window.print();break;
  case 'whatsapp':{const target=$('#whats');target.className='panel';target.textContent='Sample message: Your Vellune preview order '+order.id+' totals '+cash(sum(order.lines))+'. Your sample invoice is available in the demo. No payment was taken.';break;}
  }});
+$('.store-nav').addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]');
+ if(link&&link.getAttribute('href')===location.hash){e.preventDefault();render(true);}
+});
 $('.skip').addEventListener('click',e=>{e.preventDefault();$('#app').focus();});
 window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('popstate',()=>{applyConcept();if(page==='home')render();});
