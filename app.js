@@ -160,22 +160,35 @@ function guide(){return '<div class="wrap space-bottom">'+head('The diamond edit
 function scope(){return '<div class="wrap space-bottom">'+head('Client presentation','From concept to storefront','This is an interactive preview of the shopping experience proposed by Aalekhan IT Solutions. It uses fictional inventory and illustrative media.')+'<div class="grid"><div class="panel"><h3>Try in this demo</h3><p>Search both catalogues, save favourites, pair a jewellery setting with a compatible stone in either order, and walk through a sample order and invoice.</p></div><div class="panel"><h3>Connect for production</h3><p>Supplier diamond inventory, price and availability checks, payment, shipping, accounts, admin tools, GST invoicing, and WhatsApp delivery.</p></div><div class="panel"><h3>Preview fidelity</h3><p>Where a cut and metal have a complete generated render, the builder shows that full piece. Other combinations show an unmodified jewellery reference until a matching render is available.</p></div></div></div>';}
 function render(isNav=false){
  const [address,arg,cut]=location.hash.slice(1).split('/');
+ const resumeHere=!page&&restoredBuilderHash===location.hash&&composer.stage!=='start';
  const next=(['diamonds','jewellery','atelier','bag','checkout','invoice','saved','guide','scope','product','compare'].includes(address))?address:'home';
  if(isNav||next!==page){filter={};shown=24;if(next==='diamonds'&&shapes.includes(arg))filter.shape=arg;if(next==='diamonds'&&['Natural','Lab-grown'].includes(arg))filter.origin=arg;if(next==='jewellery'&&Object.keys(categoryNames).includes(arg))filter.type=arg;}
- if((isNav||page!==next)&&next==='atelier'&&arg==='overview')composer=blankComposer();
- if((isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
- if((isNav||page!==next)&&next==='atelier'&&variantIndex.has(arg)){
+ if(!resumeHere&&(isNav||page!==next)&&next==='atelier'&&arg==='overview')composer=blankComposer();
+ if(!resumeHere&&(isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
+ if(!resumeHere&&(isNav||page!==next)&&next==='atelier'&&variantIndex.has(arg)){
   openComposer('jewellery',variantIndex.get(arg));
   const cuts=composerDesign().cuts;
   const wantedCut=cuts.includes(cut)?cut:(arg==='J16'||arg.startsWith('J24')?'Pear':cuts[0]);
   const previewCut=composerStones().find(d=>d.shape===wantedCut);
   if(previewCut){composer.stone=previewCut.id;composeSetStage('review');}
  }
- page=next;currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
+ page=next;if(page==='atelier')saveComposer();currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
  const renderers={home,diamonds:()=>catalog(true),jewellery:()=>catalog(false),atelier:builderPage,bag:bagPage,checkout,invoice,guide,scope,product:()=>productPage(currentProduct),compare:comparePage,saved:()=>'<div class="wrap space-bottom">'+head('Your shortlist','Saved pieces','Favourites are stored only in this browser.')+'<div class="grid catalogue-grid">'+(allProducts.filter(p=>saved.includes(p.id)).map(card).join('')||'<p class="empty">Nothing saved yet. Select the heart on any sample.</p>')+'</div></div>'};
  $('#app').innerHTML=renderers[page]();if(['diamonds','jewellery'].includes(page)){$('#search').value=filter.q||'';results();}
  document.querySelectorAll('.nav-trigger').forEach(b=>b.closest('.nav-entry').classList.toggle('section-current',b.getAttribute('aria-controls')==='nav-'+page));counts();
  if(isNav){if($('#details').open)$('#details').close();window.scrollTo(0,0);$('#app').focus({preventScroll:true});}
+}
+const recoveryContent=$('#app').innerHTML;
+let restoredBuilderHash='';
+function renderSafely(isNav=false){
+ try{render(isNav);}
+ catch(error){
+  console.error('Vellune could not render this page.',error);
+  const app=$('#app');
+  app.innerHTML=recoveryContent;
+  const detail=$('#store-recovery-detail');
+  if(detail)detail.textContent='This page didn’t load. Reopen the storefront or return to the builder to try again.';
+ }
 }
 function detail(p){$('#detailBody').innerHTML='<button class="btn alt close" data-action="close">Close</button><p class="eyebrow">Sample catalogue / '+p.id+'</p><h2 id="detailTitle">'+p.name+'</h2><div class="detail-art">'+art(p)+'</div><p>'+label(p)+(p.cut?' · '+p.cut+' cut':'')+'</p><p class="price">'+cash(p.price)+'</p><div class="actions"><button class="btn" data-add="'+p.id+'">Add to demo bag</button>'+fav(p.id)+'</div><p class="muted">Illustrative specification and pricing. No grading report is issued for this sample.</p>';if(!$('#details').open)$('#details').showModal();}
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',2800);}
@@ -225,9 +238,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  }});
 $('.store-nav').addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
- if(link&&link.getAttribute('href')===location.hash){e.preventDefault();render(true);}
+ if(link&&link.getAttribute('href')===location.hash){e.preventDefault();renderSafely(true);}
 });
 $('.skip').addEventListener('click',e=>{e.preventDefault();$('#app').focus();});
-window.addEventListener('hashchange',()=>render(true));
-window.addEventListener('popstate',()=>{applyConcept();if(page==='home')render();});
-applyConcept();render();
+window.addEventListener('hashchange',()=>renderSafely(true));
+window.addEventListener('popstate',()=>{applyConcept();if(page==='home')renderSafely();});
+restoredBuilderHash=restoreComposer();
+applyConcept();renderSafely();

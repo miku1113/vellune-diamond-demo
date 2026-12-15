@@ -16,6 +16,33 @@ const builderDesigns=pairingRules.map(([id,settingPrice,maxCt,cuts])=>({
 const typeGroups={Ring:'Rings',Earrings:'Earrings',Necklace:'Necklaces',Bracelet:'Bracelets'};
 const blankComposer=()=>({flow:null,stage:'start',design:null,variant:null,stone:null,metal:null,category:'',shape:'',origin:'',limit:12});
 let composer=blankComposer();
+const composerSessionKey='vellune-builder-v1';
+function saveComposer(){
+ try{sessionStorage.setItem(composerSessionKey,JSON.stringify({hash:location.hash,selection:composer}));}catch{}
+}
+function restoreComposer(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(composerSessionKey));
+  const source=saved?.selection;
+  if(!source||!['diamond','jewellery'].includes(source.flow))return '';
+  const listing=typeof source.variant==='string'?variantIndex.get(source.variant):null;
+  const setting=listing?composerDesign(listing.base):null;
+  const candidate=typeof source.stone==='string'?configuredDiamond(source.stone):null;
+  const stone=candidate&&(!candidate.listing||candidate.listing===listing?.id)&&(!setting||fitsDesign(setting,candidate))?candidate:null;
+  const hydrated={...blankComposer(),flow:source.flow,design:setting?.id||null,variant:listing?.id||null,metal:listing?.metal||null,stone:stone?.id||null,
+   category:Object.hasOwn(typeGroups,source.category)?source.category:'',
+   shape:shapes.includes(source.shape)?source.shape:'',
+   origin:['Natural','Lab-grown'].includes(source.origin)?source.origin:'',
+   limit:Number.isInteger(source.limit)?Math.max(12,Math.min(48,source.limit)):12};
+  composer=hydrated;
+  const order=composerOrder();
+  composer.stage=order.includes(source.stage)&&composerCanVisit(source.stage)?source.stage:order[0];
+  return typeof saved.hash==='string'?saved.hash:'';
+ }catch{
+  composer=blankComposer();
+  return '';
+ }
+}
 function composerDesign(id=composer.design){return builderDesigns.find(p=>p.id===id);}
 function composerStone(id=composer.stone){return configuredDiamond(id);}
 function composerVariant(){return variantIndex.get(composer.variant)||variantIndex.get(composer.design);}
@@ -158,6 +185,7 @@ function composeEvent(b) {
  composeRender(focus,persistScroll);return true;
 }
 function composeRender(selector,keepScroll=false){
+ saveComposer();
  render();const target=$(selector)||$('#composer-stage');
  if(target){if(!['BUTTON','SELECT'].includes(target.tagName))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});if(!keepScroll)target.scrollIntoView({block:'nearest'});}
 }
