@@ -11,3 +11,7 @@ Demo: Design a ring → select a setting → choose a compatible stone → see t
 Reference journeys: [Brilliance](https://www.brilliance.com/loose-diamonds) (diamond filtering and ring building), [77 Diamonds](https://www.77diamonds.com/diamonds/loose-diamonds) (setting and shape navigation), [Brilliant Earth](https://www.brilliantearth.com/diamond/shop-all/) (stone comparison criteria). No retailer content, graphics or catalogue data were copied.
 
 Production requirements include supplier inventory and server-side compatibility/price/availability validation, accounts and admin, payment gateway, order records, GST/shipping, invoice and WhatsApp Business integration, and catalogue media. The demo does not implement those integrations.
+
+## Design directions
+
+Review the same working storefront using `?design=atelier`, `?design=precision`, or `?design=gallery`. The selector retains the current shopping screen and browser-local bag. Vellune is a placeholder name, not a client brand from the proposal.
