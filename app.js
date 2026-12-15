@@ -77,12 +77,36 @@ const shapeRow=()=>'<div class="shape-row">'+shapes.map((s,i)=>'<a href="#diamon
 function diamondsSection(){return '<section class="design-section"><div class="editorial-head"><div><p class="eyebrow">The stone index</p><h2>Explore by shape.</h2></div><a class="textlink" href="#diamonds">All loose diamonds</a></div>'+shapeRow()+'</section>';}
 function jewelsSection(){return '<section class="design-section"><div class="editorial-head"><div><p class="eyebrow">Fine jewellery</p><h2>The jewellery edit.</h2></div><a class="textlink" href="#jewellery">View the collection</a></div><div class="grid showcase-grid">'+['J01','J02','J03'].map(id=>jewels.find(p=>p.id===id)).map(card).join('')+'</div></section>';}
 function journey(){return '<section class="journey"><div><p class="eyebrow">Made to your brief</p><h2>From setting<br>to stone.</h2><a class="btn alt" href="#atelier">Start your design <span aria-hidden="true">→</span></a></div><ol><li><span>01</span><div><h3>Find a setting</h3><p>Choose a solitaire, pavé or halo in a metal you love.</p></div></li><li><span>02</span><div><h3>Choose a diamond</h3><p>Compare stones that fit, then preview the combination.</p></div></li><li><span>03</span><div><h3>Review your ring</h3><p>See the exact pairing and combined price before checkout.</p></div></li></ol></section>';}
+const heartlineCuts=['Pear','Round','Heart'];
+const heartlineImage=cut=>'assets/finished/heartline-yellow-'+cut.toLowerCase()+'.webp';
+const heartlineAlt=cut=>'Heartline pendant with a '+cut.toLowerCase()+'-cut diamond in yellow gold';
+function homeCollections(){
+ const cats=[
+  ['J04','Solitaire, halo and bands'],['J11','Studs, hoops and drops'],
+  ['J15','Pendants and fine chains'],['J20','Bangles, cuffs and tennis styles']
+ ];
+ return '<section class="design-section home-collections" aria-labelledby="home-collection-title"><div class="editorial-head"><div><p class="eyebrow">THE COLLECTIONS</p><h2 id="home-collection-title">Find your kind of jewellery.</h2></div><a class="textlink" href="#jewellery">Browse all jewellery</a></div><div class="home-collection-grid">'+cats.map(([id,caption])=>{
+  const p=jewels.find(x=>x.id===id);
+  return '<a class="home-category" href="#jewellery/'+p.type+'"><div class="home-category-picture">'+photo(p).replace(' alt="'+p.name+' design reference"',' alt=""')+'</div><div class="home-category-caption"><div><h3>'+categoryNames[p.type]+'</h3><p>'+caption+'</p></div><span class="home-arrow" aria-hidden="true"></span></div></a>';
+ }).join('')+'</div></section>';
+}
+function homeHeartline(){
+ return '<section class="design-section" aria-labelledby="home-heartline-title"><div class="home-heartline"><div class="home-heartline-picture"><img id="home-heartline-image" src="'+heartlineImage('Pear')+'" width="724" height="724" loading="lazy" alt="'+heartlineAlt('Pear')+'"><span id="home-heartline-caption" aria-live="polite">Pear cut · 18k yellow gold</span></div><div class="home-heartline-copy"><p class="eyebrow">THE HEARTLINE PENDANT</p><h2 id="home-heartline-title">One pendant. Three cuts.</h2><p>Try a pear, round or heart-shaped diamond and see how each changes the finished pendant.</p><div class="home-cut-options" role="group" aria-label="Preview a diamond cut">'+heartlineCuts.map(c=>'<button type="button" data-home-cut="'+c+'" aria-pressed="'+(c==='Pear')+'">'+c+'</button>').join('')+'</div><a id="home-heartline-link" class="btn" href="#atelier/J16/Pear">Open in the builder</a><small>Illustrative render, not to scale.</small></div></div></section>';
+}
+function homeDiamondNotes(){
+ const notes=[
+  ['What is the difference between cut and shape?','Shape is the outline you see from above, such as round or pear. Cut describes how the stone’s facets, proportions and finish affect the way it handles light.'],
+  ['Does carat tell me how big a diamond looks?','Carat measures weight. Two diamonds of the same weight can look different in size because their outlines and proportions differ.'],
+  ['What do colour and clarity describe?','For the colourless-to-light-yellow range, colour grades describe how much tint is visible. Clarity grades describe internal inclusions and surface blemishes.']
+ ];
+ return '<section class="design-section home-diamond-notes" aria-labelledby="home-notes-title"><div><p class="eyebrow">BEFORE YOU CHOOSE</p><h2 id="home-notes-title">A closer look at diamonds.</h2><p>Three questions to help you read a diamond listing.</p><a class="textlink" href="#guide">Read the full 4Cs guide</a></div><div class="home-notes-list">'+notes.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div></section>';
+}
 function home(){
  const concept=getConcept();
  const atelier='<section class="atelier-hero"><div class="atelier-copy"><p class="eyebrow"><span></span> THE BESPOKE COLLECTION</p><h1>A ring<br>of your <em>own.</em></h1><p>Choose the setting. Find the stone. See the two come together.</p><a class="btn" href="#atelier">Design your piece <span aria-hidden="true">→</span></a><a class="atelier-link" href="#jewellery">Explore fine jewellery</a></div><figure class="atelier-photo"><img src="assets/hero.webp" alt="Oval solitaire on a limestone plinth against burgundy velvet" width="1440" height="960" fetchpriority="high"><figcaption><span>01 / THE ATELIER</span><span>OVAL SOLITAIRE</span></figcaption></figure></section>';
  const precision='<section class="precision-hero"><div class="precision-copy"><p class="eyebrow"><span></span> THE DIAMOND INDEX</p><h1>Look<br><em>closer.</em></h1><p>Compare cut, colour, clarity and carat. Find the stone that fits your setting and your budget.</p><div class="actions"><a class="btn" href="#diamonds">Browse diamonds <span aria-hidden="true">→</span></a><a class="textlink" href="#atelier">Pair a ring</a></div><div class="precision-data"><span>01 <b>CARAT</b></span><span>02 <b>COLOUR</b></span><span>03 <b>CLARITY</b></span><span>04 <b>CUT</b></span></div></div><figure class="precision-photo"><img src="assets/precision.webp" alt="Pear-cut diamond shown in close detail against dark blue glass" width="1083" height="724" fetchpriority="high"><figcaption><span>SPECIMEN 01</span><span>PEAR CUT / ILLUSTRATIVE</span></figcaption></figure></section>';
  const gallery='<section class="gallery-hero"><div class="gallery-heading"><div><p class="eyebrow">THE FINE JEWELLERY GALLERY</p><h1>Pieces to <em>keep.</em></h1></div><p>Discover the ready-to-wear edit, or begin with a single diamond and make something of your own.</p></div><div class="gallery-stage"><figure><img src="assets/gallery.webp" alt="Gold chain with a pear-cut diamond pendant and earrings on pale limestone" width="1083" height="724" fetchpriority="high"><figcaption>FIG. 01 / THE JEWELLERY EDIT</figcaption></figure><div class="gallery-aside"><span class="gallery-num">01</span><p class="eyebrow">RINGS / EARRINGS / PENDANTS</p><h2>The collection.</h2><a class="textlink" href="#jewellery">Explore fine jewellery <span aria-hidden="true">→</span></a><a class="textlink" href="#atelier">Design your piece <span aria-hidden="true">→</span></a></div></div></section>';
- const body=concept==='precision'?diamondsSection()+journey()+jewelsSection():concept==='gallery'?jewelsSection()+diamondsSection()+journey():journey()+diamondsSection()+jewelsSection();
+ const body=(concept==='precision'?diamondsSection()+homeCollections()+journey()+homeHeartline()+jewelsSection():concept==='gallery'?homeCollections()+jewelsSection()+homeHeartline()+diamondsSection()+journey():homeCollections()+journey()+homeHeartline()+diamondsSection()+jewelsSection())+homeDiamondNotes();
  return '<div class="design-home">'+({atelier,precision,gallery})[concept]+'<div class="design-content">'+body+'</div></div>';
 }
 function select(key,name,opts,all='Any'){return '<label>'+name+'<select data-filter="'+key+'"><option value="">'+all+'</option>'+opts.map(o=>'<option'+(filter[key]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>';}
@@ -135,15 +159,15 @@ function invoice(){return '<div class="wrap space-bottom invoice">'+head('Order 
 function guide(){return '<div class="wrap space-bottom">'+head('The diamond edit','The 4Cs, in plain English','Four criteria help compare one diamond with another.')+'<div class="metrics">'+[['Cut','How the stone is proportioned and faceted. Cut is not the same as shape.'],['Colour','How much colour is visible. In the D–Z grading scale, D is colourless.'],['Clarity','A grade for visible internal and surface characteristics.'],['Carat','The weight of the stone, not its face-up dimensions.']].map(([a,b])=>'<div class="panel"><h3>'+a+'</h3><p>'+b+'</p></div>').join('')+'</div><div class="actions"><a href="#diamonds" class="btn">Compare sample diamonds</a></div></div>';}
 function scope(){return '<div class="wrap space-bottom">'+head('Client presentation','From concept to storefront','This is an interactive preview of the shopping experience proposed by Aalekhan IT Solutions. It uses fictional inventory and illustrative media.')+'<div class="grid"><div class="panel"><h3>Try in this demo</h3><p>Search both catalogues, save favourites, pair a jewellery setting with a compatible stone in either order, and walk through a sample order and invoice.</p></div><div class="panel"><h3>Connect for production</h3><p>Supplier diamond inventory, price and availability checks, payment, shipping, accounts, admin tools, GST invoicing, and WhatsApp delivery.</p></div><div class="panel"><h3>Preview fidelity</h3><p>The Heartline yellow-gold pilot uses complete generated renders. Other sample settings use an illustrative layer preview.</p></div></div></div>';}
 function render(isNav=false){
- const [address,arg]=location.hash.slice(1).split('/');
+ const [address,arg,cut]=location.hash.slice(1).split('/');
  const next=(['diamonds','jewellery','atelier','bag','checkout','invoice','saved','guide','scope','product','compare'].includes(address))?address:'home';
  if(isNav||next!==page){filter={};shown=24;if(next==='diamonds'&&shapes.includes(arg))filter.shape=arg;if(next==='diamonds'&&['Natural','Lab-grown'].includes(arg))filter.origin=arg;if(next==='jewellery'&&Object.keys(categoryNames).includes(arg))filter.type=arg;}
  if((isNav||page!==next)&&next==='atelier'&&arg==='overview')composer=blankComposer();
  if((isNav||page!==next)&&next==='atelier'&&['setting','diamond'].includes(arg))openComposer(arg==='setting'?'jewellery':'diamond');
  if((isNav||page!==next)&&next==='atelier'&&arg==='J16'){
   openComposer('jewellery',variantIndex.get('J16'));
-  const pear=composerStones().find(d=>d.shape==='Pear');
-  if(pear){composer.stone=pear.id;composeSetStage('review');}
+  const previewCut=composerStones().find(d=>d.shape===(heartlineCuts.includes(cut)?cut:'Pear'));
+  if(previewCut){composer.stone=previewCut.id;composeSetStage('review');}
  }
  page=next;currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
  const renderers={home,diamonds:()=>catalog(true),jewellery:()=>catalog(false),atelier:builderPage,bag:bagPage,checkout,invoice,guide,scope,product:()=>productPage(currentProduct),compare:comparePage,saved:()=>'<div class="wrap space-bottom">'+head('Your shortlist','Saved pieces','Favourites are stored only in this browser.')+'<div class="grid catalogue-grid">'+(allProducts.filter(p=>saved.includes(p.id)).map(card).join('')||'<p class="empty">Nothing saved yet. Select the heart on any sample.</p>')+'</div></div>'};
@@ -164,6 +188,14 @@ document.addEventListener('change',e=>{
  if(currentProduct&&e.target.id==='variant-weight'&&jewels.some(v=>v.id===e.target.value&&v.base===currentProduct.base))location.hash='product/'+e.target.value;
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,all=allProducts;if(composeEvent(b))return;
+ if(page==='home'&&heartlineCuts.includes(d.homeCut)){
+  const cut=d.homeCut,image=$('#home-heartline-image');
+  image.src=heartlineImage(cut);image.alt=heartlineAlt(cut);
+  $('#home-heartline-caption').textContent=cut+' cut · 18k yellow gold';
+  $('#home-heartline-link').setAttribute('href','#atelier/J16/'+cut);
+  document.querySelectorAll('[data-home-cut]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  return;
+ }
  if(Object.hasOwn(d,'category')){
   filter[page==='diamonds'?'shape':'type']=d.category;filter.style='';shown=24;
   const wasFocused=d.category;render();
