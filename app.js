@@ -109,19 +109,29 @@ function home(){
  const body=(concept==='precision'?diamondsSection()+homeCollections()+journey()+homeHeartline()+jewelsSection():concept==='gallery'?homeCollections()+jewelsSection()+homeHeartline()+diamondsSection()+journey():homeCollections()+journey()+homeHeartline()+diamondsSection()+jewelsSection())+homeDiamondNotes();
  return '<div class="design-home">'+({atelier,precision,gallery})[concept]+'<div class="design-content">'+body+'</div></div>';
 }
-function select(key,name,opts,all='Any'){return '<label>'+name+'<select data-filter="'+key+'"><option value="">'+all+'</option>'+opts.map(o=>'<option'+(filter[key]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>';}
+function select(key,name,opts,all='Any'){return '<label>'+name+'<select aria-label="'+name+'" data-filter="'+key+'"><option value="">'+all+'</option>'+opts.map(o=>'<option'+(filter[key]===o?' selected':'')+'>'+o+'</option>').join('')+'</select></label>';}
 function categoryNav(d){
- const items=d?shapes:Object.keys(categoryNames);
- const hive=d?'shape':'type';
- return '<div class="category-strip" aria-label="'+(d?'Browse diamond shapes':'Browse jewellery categories')+'"><button type="button" data-category="" aria-pressed="'+!filter[hive]+'">All '+(d?'shapes':'jewellery')+'</button>'+items.map(x=>'<button type="button" data-category="'+x+'" aria-pressed="'+(filter[hive]===x)+'">'+(d?photo({shape:x,type:'Diamond',image:shapeAsset(x)}):'')+(d?x:categoryNames[x])+'</button>').join('')+'</div>';
+ const items=d?shapes:Object.keys(categoryNames),hive=d?'shape':'type';
+ const chip=(key,label)=>'<button type="button" data-category="'+key+'" aria-pressed="'+((filter[hive]||'')===key)+'">'+label+'</button>';
+ return '<div class="category-strip" role="group" aria-label="'+(d?'Browse diamond shapes':'Browse jewellery categories')+'">'+chip('',d?'All shapes':'All jewellery')+items.map(x=>chip(x,d?x:categoryNames[x])).join('')+'</div>';
 }
 function catalog(d){
+ const sort=select('sort','Sort by',['Price ↑','Price ↓',...(d?['Carat ↓']:['Name A–Z'])],'Featured');
+ const types=jewels.filter(p=>!filter.type||p.type===filter.type);
+ const weights=[...new Set(types.map(p=>p.weight))].sort((a,b)=>a-b).map(n=>n.toFixed(2));
+ const fields=(d?select('origin','Origin',['Natural','Lab-grown'])+select('carat','Minimum carat',['0.75','1.00','1.25','1.50','2.00'])+select('colour','Colour',[...new Set(stones.map(p=>p.colour))].sort())+select('clarity','Clarity',[...new Set(stones.map(p=>p.clarity))])+select('cut','Cut grade',[...new Set(stones.map(p=>p.cut))]):select('metal','Metal',[...new Set(types.map(p=>p.metal))])+select('style','Style',[...new Set(types.map(p=>p.style))])+select('weight','Total carat weight',weights))
+  +select('max','Budget cap',['₹50,000','₹75,000','₹1,00,000','₹1,50,000','₹2,50,000']);
  return '<div class="wrap shop-page space-bottom">'+head(d?'The stone index':'The fine jewellery edit',d?'Loose diamonds':'Fine jewellery',d?'Compare '+stones.length+' sample natural and lab-grown diamonds across '+shapes.length+' shapes.':'Browse '+jewels.length+' sample listings in rings, earrings, necklaces and bracelets.')+categoryNav(d)
- +'<div class="panel filters shop-filters"><label>Search<input id="search" type="search" placeholder="'+(d?'Shape or sample ID':'Name, type, style or metal')+'"></label>'
- +(d?select('origin','Origin',['Natural','Lab-grown'])+select('carat','Minimum carat',['0.75','1.00','1.25','1.50','2.00'])+select('colour','Colour',['D','E','F','G','H'])+select('clarity','Clarity',['VVS2','VS1','VS2','SI1'])+select('cut','Cut',['Excellent','Very good']):select('metal','Metal',metalOptions)+select('style','Style',[...new Set(jewels.filter(p=>!filter.type||p.type===filter.type).map(p=>p.style))])+select('weight','Total carat weight',['0.25','0.30','0.50','0.75','1.00','1.50','2.00']))
- +select('max','Budget cap',['₹50,000','₹75,000','₹1,00,000','₹1,50,000','₹2,50,000'])
- +select('sort','Sort by',['Price ↑','Price ↓',...(d?['Carat ↓']:['Name A–Z'])],'Featured')
- +'</div><div class="row results-head"><p id="count" class="count" aria-live="polite"></p><div class="row">'+(d?'<a class="textlink" id="compare-link" href="#compare">Compare ('+compareIds.length+')</a>':'')+'<button class="linkbtn" data-action="reset">Clear filters</button></div></div><div id="results" class="grid catalogue-grid"></div><div id="result-more" class="result-more"></div></div>';
+ +'<div class="shop-tools"><label class="shop-search"><span class="sr-only">Search</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.3" cy="8.3" r="5"/><path d="m12 12 4.4 4.4"/></svg><input id="search" type="search" autocomplete="off" placeholder="'+(d?'Search diamonds':'Search jewellery')+'"></label><div class="shop-sort">'+sort+'</div><button class="shop-filter-toggle" type="button" data-action="open-filters" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/><path d="M7 3v4m6 1v4m-6 1v4"/></svg>Filters<span id="filter-badge" hidden></span></button></div>'
+ +'<dialog id="catalog-filters" class="catalog-filter-dialog" aria-labelledby="catalog-filters-title"><div class="shop-filter-head"><h2 id="catalog-filters-title">Filters</h2><button class="shop-filter-close" type="button" data-action="close-filters" aria-label="Close filters" autofocus>×</button></div><div class="shop-filter-fields">'+fields+'</div><div class="shop-filter-actions"><button class="linkbtn" type="button" data-action="reset">Clear filters</button><button class="btn" id="show-filter-results" type="button" data-action="close-filters">Show results</button></div></dialog>'
+ +'<div class="row results-head"><p id="count" class="count" aria-live="polite"></p>'+(d?'<a class="textlink" id="compare-link" href="#compare">Compare ('+compareIds.length+')</a>':'')+'</div><div id="results" class="grid catalogue-grid"></div><div id="result-more" class="result-more"></div></div>';
+}
+function revealShopSelection(){
+ const strip=$('.category-strip'),active=strip?.querySelector('[aria-pressed="true"]');
+ if(!active)return;
+ const range=strip.getBoundingClientRect(),chip=active.getBoundingClientRect();
+ if(chip.left<range.left)strip.scrollLeft-=range.left-chip.left+5;
+ else if(chip.right>range.right)strip.scrollLeft+=chip.right-range.right+5;
 }
 function searchResults(){
  const d=page==='diamonds', q=(filter.q||'').toLowerCase().trim(),max=Number((filter.max||'').replace(/\D/g,''))||Infinity;
@@ -131,6 +141,10 @@ function searchResults(){
 }
 function results(){
  const list=searchResults(), count=Math.min(shown,list.length);
+ const badge=$('#filter-badge'),filters=document.querySelectorAll('.shop-filter-fields [data-filter]');
+ const used=[...filters].filter(el=>!!filter[el.dataset.filter]).length;
+ badge.hidden=!used;badge.textContent=String(used);
+ $('#show-filter-results').textContent=list.length?'Show '+list.length+' '+(list.length===1?'result':'results'):'Show no matches';
  $('#count').textContent=list.length?(count+' of '+list.length+' '+(page==='diamonds'?'diamonds':'listings')):'0 matches';
  $('#results').innerHTML=list.length?list.slice(0,shown).map(card).join(''):'<p class="empty">No samples match these filters. Try widening the search.</p>';
  $('#result-more').innerHTML=count<list.length?'<button class="btn alt" type="button" data-action="more">Show '+Math.min(24,list.length-count)+' more</button>':'';
@@ -174,7 +188,7 @@ function render(isNav=false){
  }
  page=next;if(page==='atelier')saveComposer();currentProduct=page==='product'?allProducts.find(p=>p.id===arg):null;
  const renderers={home,diamonds:()=>catalog(true),jewellery:()=>catalog(false),atelier:builderPage,bag:bagPage,checkout,invoice,guide,scope,product:()=>productPage(currentProduct),compare:comparePage,saved:()=>'<div class="wrap space-bottom">'+head('Your shortlist','Saved pieces','Favourites are stored only in this browser.')+'<div class="grid catalogue-grid">'+(allProducts.filter(p=>saved.includes(p.id)).map(card).join('')||'<p class="empty">Nothing saved yet. Select the heart on any sample.</p>')+'</div></div>'};
- $('#app').innerHTML=renderers[page]();if(['diamonds','jewellery'].includes(page)){$('#search').value=filter.q||'';results();}
+ $('#app').innerHTML=renderers[page]();if(['diamonds','jewellery'].includes(page)){$('#search').value=filter.q||'';results();revealShopSelection();}
  document.querySelectorAll('.nav-trigger').forEach(b=>b.closest('.nav-entry').classList.toggle('section-current',b.getAttribute('aria-controls')==='nav-'+page));counts();
  if(isNav){if($('#details').open)$('#details').close();window.scrollTo(0,0);$('#app').focus({preventScroll:true});}
 }
@@ -212,8 +226,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   return;
  }
  if(Object.hasOwn(d,'category')){
-  filter[page==='diamonds'?'shape':'type']=d.category;filter.style='';shown=24;
-  const wasFocused=d.category;render();
+  const scroll=$('.category-strip')?.scrollLeft||0;
+  filter[page==='diamonds'?'shape':'type']=d.category;filter.style='';
+  if(page==='jewellery'&&filter.metal&&!jewels.some(p=>(!filter.type||p.type===filter.type)&&p.metal===filter.metal))filter.metal='';
+  if(page==='jewellery'&&filter.weight&&!jewels.some(p=>(!filter.type||p.type===filter.type)&&p.weight===Number(filter.weight)))filter.weight='';
+  shown=24;const wasFocused=d.category;render();
+  $('.category-strip').scrollLeft=scroll;revealShopSelection();
   Array.from(document.querySelectorAll('[data-category]')).find(el=>el.dataset.category===wasFocused)?.focus({preventScroll:true});
  }
  if(d.compare){
@@ -232,7 +250,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.fav){const old=saved.includes(d.fav);saved=old?saved.filter(id=>id!==d.fav):[...saved,d.fav];write('saved',saved);document.querySelectorAll('[data-fav="'+d.fav+'"]').forEach(x=>{x.setAttribute('aria-pressed',String(!old));x.setAttribute('aria-label',old?'Save item':'Remove from saved');x.textContent=old?'♡':'♥';});if(page==='saved')render();counts();toast(old?'Removed from saved.':'Saved in this browser.');}
  if(d.add){const p=all.find(v=>v.id===d.add);add({id:p.id,name:p.name,price:p.price,spec:label(p)});}
  if(d.remove){const p=bag.find(v=>v.id===d.remove);if(p&&--p.qty===0)bag=bag.filter(v=>v!==p);write('bag',bag);render();}
- switch(d.action){case 'close':$('#details').close();break;case 'reset':filter={};shown=24;render();$('#search').focus();break;case 'more':{const old=shown;shown+=24;results();$('#results').children[old]?.querySelector('a')?.focus({preventScroll:true});break;} case 'place':if(bag.length){order={id:'DEMO-'+Date.now().toString(36).slice(-6).toUpperCase(),lines:bag.map(x=>({...x}))};bag=[];write('bag',bag);location.hash='invoice';}break;
+ switch(d.action){case 'close':$('#details').close();break;case 'open-filters':$('#catalog-filters')?.showModal();break;
+ case 'close-filters':$('#catalog-filters')?.close();break;
+ case 'reset':{
+  const k=page==='diamonds'?'shape':'type';filter={[k]:filter[k]};shown=24;
+  $('#search').value='';document.querySelectorAll('.shop-tools [data-filter], .shop-filter-fields [data-filter]').forEach(el=>el.value='');results();break;
+ }
+ case 'more':{const old=shown;shown+=24;results();$('#results').children[old]?.querySelector('a')?.focus({preventScroll:true});break;} case 'place':if(bag.length){order={id:'DEMO-'+Date.now().toString(36).slice(-6).toUpperCase(),lines:bag.map(x=>({...x}))};bag=[];write('bag',bag);location.hash='invoice';}break;
  case 'print':window.print();break;
  case 'whatsapp':{const target=$('#whats');target.className='panel';target.textContent='Sample message: Your Vellune preview order '+order.id+' totals '+cash(sum(order.lines))+'. Your sample invoice is available in the demo. No payment was taken.';break;}
  }});
