@@ -1,0 +1,31 @@
+.composer-page .pagehead{margin-bottom:8px}.composer-start{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.composer-start-card{display:grid;grid-template-columns:43% 57%;gap:0;text-align:left;color:var(--ink);min-height:195px;align-items:stretch;padding:0;overflow:hidden;transition:border-color .16s,background-color .16s}
+.composer-start-card:hover{border-color:var(--wine);background:var(--canvas)}
+.composer-start-card>.cutout{display:block;width:100%;height:100%;max-height:240px;object-fit:contain;background:var(--canvas);padding:5px}
+.composer-start-card>span{display:grid;align-content:center;padding:18px;gap:9px}
+.composer-start-card strong{font:clamp(24px,3vw,39px)/1 var(--serif);letter-spacing:-.04em}
+.composer-start-card small{font-size:13px;color:var(--muted)}
+.composer-start-card .eyebrow{margin:0}.composer-start-card .textlink{width:max-content;max-width:100%}
+.composer-layout{display:grid;grid-template-columns:minmax(270px,.77fr) minmax(0,1.23fr);gap:20px;align-items:start}
+.composer-preview{background:var(--paper);border:1px solid var(--line);min-width:0;position:sticky;top:9px}
+.composer-picture{min-width:0;background:radial-gradient(ellipse at 50% 28%,#fffaf1 0,#efe5d8 64%,#d9c8b5 100%);min-height:174px;display:grid;place-items:center}
+body[data-concept=precision] .composer-picture{background:radial-gradient(ellipse at 50% 28%,#f6fcff,#dde9f0 63%,#cadbe5)}
+body[data-concept=gallery] .composer-picture{background:radial-gradient(ellipse at 50% 25%,#fff9e9,#efe3c9 65%,#d5c09b)}
+.composer-picture svg{width:100%;height:auto;max-height:330px;display:block}.single-stone img{width:100%;max-height:265px;object-fit:contain;display:block}.visual-placeholder{display:grid;gap:5px;text-align:center;color:var(--muted);padding:12px}.visual-placeholder span:first-child{font:20px var(--serif);letter-spacing:.15em}
+.composer-preview-copy{padding:14px 18px}.composer-preview-copy h2{font-size:clamp(24px,3vw,38px);line-height:1.1}.composer-preview-copy p{margin:6px 0}.composer-preview-copy .spec-table{margin:9px 0}.composer-preview-copy .eyebrow{margin-bottom:6px}
+.composer-panel{min-width:0;padding:clamp(14px,2.5vw,25px)}.composer-panel .steps{margin-bottom:5px}
+.composer-actions{position:sticky;top:0;background:var(--paper);z-index:2;padding:9px 0;margin:0 0 12px;border-bottom:1px solid var(--line);gap:7px}
+.composer-actions .btn{min-height:41px;padding-inline:12px}.composer-actions .linkbtn{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.c-pills{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.c-pills button{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:6px 9px;font-size:12px;min-height:39px}
+.c-pills button[aria-pressed=true]{border-color:var(--wine);background:var(--wine);color:#fff}
+.c-pills small{font-size:10px;opacity:.78}.c-metal{max-width:300px;margin:13px 0}.c-metal select{background:var(--paper)}
+.composer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.composer-tile{min-width:0;min-height:107px;display:grid;align-content:start;text-align:left;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);overflow:hidden}
+.composer-tile:hover{border-color:var(--wine)}.composer-tile[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:-2px}
+.composer-tile .cutout{display:block;width:100%;height:100px;max-height:30vw;padding:3px;object-fit:contain;background:var(--canvas)}
+.composer-tile>span{display:grid;gap:2px;padding:7px 7px 9px;line-height:1.25}.composer-tile b{font-size:13px}.composer-tile small{font-size:10px;color:var(--muted)}.composer-tile strong{font-size:11px;color:var(--wine);margin-top:3px}
+@media(max-width:850px){.composer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.composer-start-card{grid-template-columns:39% 61%}}
+@media(max-width:675px){.composer-layout,.composer-start{grid-template-columns:1fr;gap:12px}.composer-preview{position:static}.composer-picture svg{max-height:190px}.single-stone img{max-height:170px}.composer-preview-copy{padding:9px 13px}.composer-start-card{min-height:160px}.composer-start-card>.cutout{max-height:170px}.composer-actions{gap:5px}.composer-panel{padding:12px}}
+@media(prefers-reduced-motion:reduce){.composer-start-card{transition:none}}
+.line-product{display:flex;align-items:center;min-width:0;gap:10px}.line-cutout{display:grid;width:104px;flex:none;place-items:center;background:var(--canvas);padding:2px}.line-cutout svg{display:block;width:100%;height:auto}

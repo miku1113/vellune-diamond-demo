@@ -19,3 +19,7 @@ Review the same working storefront using `?design=atelier`, `?design=precision`,
 ## Catalogue data
 
 For the client preview, the 24 photographed design references have three metal choices and four total carat weights each, yielding 288 jewellery listings. The separate loose-diamond index contains 48 sample stones across 12 shapes. These are all sample SKUs, specifications and prices, not supplier inventory. The cutouts are illustrative, and variant pages identify when the base design photo is shared. The demo still does not connect to a supplier or accept real orders.
+
+## Two-way configurator
+
+Open `#atelier` to start with any sample diamond or any of the 24 base jewellery designs. Each design has an explicit demo compatibility list and per-stone carat limit. When a stone is selected first, the available design categories and settings are filtered. When a design is selected first, only its compatible stone cutouts are shown. The 2D composition uses the actual catalogue cutout and an illustrative setting; earrings use a simulated pair and explicitly price two stones. No diamond matching, inventory, pricing or purchases are performed against a real supplier. After review the selected configuration and quote remain together in the demo bag and sample invoice.
