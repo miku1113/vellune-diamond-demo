@@ -17,7 +17,6 @@ const finishedPieceRenders=new Map([
  ['J01|Platinum|Cushion','assets/finished/j01-platinum-cushion.webp'],
  ['J01|Platinum|Oval','assets/finished/j01-platinum-oval.webp'],
  ['J01|Platinum|Pear','assets/finished/j01-platinum-pear.webp'],
- ['J01|Platinum|Princess','assets/finished/j01-platinum-princess.webp'],
  ['J01|Platinum|Round','assets/finished/j01-platinum-round.webp'],
  ['J01|18k White Gold|Cushion','assets/finished/j01-white-cushion.webp'],
  ['J01|18k White Gold|Oval','assets/finished/j01-white-oval.webp'],
